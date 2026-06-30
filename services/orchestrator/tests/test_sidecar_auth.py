@@ -12,13 +12,15 @@ from src.main import app
 
 @pytest.fixture
 def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    monkeypatch.delenv("DORA_SIDECAR_TOKEN", raising=False)
+    monkeypatch.delenv("DORA_E2E_SANDBOX", raising=False)
     monkeypatch.delenv("CLUTCH_SIDECAR_TOKEN", raising=False)
     monkeypatch.delenv("CLUTCH_E2E_SANDBOX", raising=False)
     return TestClient(app)
 
 
 def test_health_always_public(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CLUTCH_SIDECAR_TOKEN", "secret-token")
+    monkeypatch.setenv("DORA_SIDECAR_TOKEN", "secret-token")
     client = TestClient(app)
     response = client.get("/health")
     assert response.status_code == 200
@@ -30,16 +32,18 @@ def test_api_open_without_token_env(client: TestClient) -> None:
 
 
 def test_api_rejects_missing_token_when_required(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DORA_E2E_SANDBOX", raising=False)
     monkeypatch.delenv("CLUTCH_E2E_SANDBOX", raising=False)
-    monkeypatch.setenv("CLUTCH_SIDECAR_TOKEN", "secret-token")
+    monkeypatch.setenv("DORA_SIDECAR_TOKEN", "secret-token")
     authed = TestClient(app)
     response = authed.get("/api/preferences")
     assert response.status_code == 401
 
 
 def test_api_accepts_bearer_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DORA_E2E_SANDBOX", raising=False)
     monkeypatch.delenv("CLUTCH_E2E_SANDBOX", raising=False)
-    monkeypatch.setenv("CLUTCH_SIDECAR_TOKEN", "secret-token")
+    monkeypatch.setenv("DORA_SIDECAR_TOKEN", "secret-token")
     authed = TestClient(app)
     response = authed.get(
         "/api/preferences",
@@ -49,8 +53,21 @@ def test_api_accepts_bearer_token(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_e2e_sandbox_skips_auth(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("CLUTCH_SIDECAR_TOKEN", "secret-token")
-    monkeypatch.setenv("CLUTCH_E2E_SANDBOX", "/tmp/e2e-sandbox")
+    monkeypatch.setenv("DORA_SIDECAR_TOKEN", "secret-token")
+    monkeypatch.setenv("DORA_E2E_SANDBOX", "/tmp/e2e-sandbox")
     authed = TestClient(app)
     response = authed.get("/api/preferences")
+    assert response.status_code == 200
+
+
+def test_legacy_token_env_still_supported(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DORA_SIDECAR_TOKEN", raising=False)
+    monkeypatch.delenv("DORA_E2E_SANDBOX", raising=False)
+    monkeypatch.delenv("CLUTCH_E2E_SANDBOX", raising=False)
+    monkeypatch.setenv("CLUTCH_SIDECAR_TOKEN", "legacy-token")
+    authed = TestClient(app)
+    response = authed.get(
+        "/api/preferences",
+        headers={"Authorization": "Bearer legacy-token"},
+    )
     assert response.status_code == 200

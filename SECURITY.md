@@ -8,7 +8,7 @@
 | 1.0.x   | Yes       |
 | < 1.0   | No        |
 
-While Clutch is `0.x`, security fixes land on `main` and ship with the next semver tag. See [`docs/STABILITY.md`](docs/STABILITY.md).
+While DORA is `0.x`, security fixes land on `main` and ship with the next semver tag. See [`docs/STABILITY.md`](docs/STABILITY.md).
 
 ## Reporting a vulnerability
 
@@ -16,7 +16,7 @@ While Clutch is `0.x`, security fixes land on `main` and ship with the next semv
 
 ### Preferred channel
 
-Use **[GitHub Private Vulnerability Reporting](https://github.com/fancy1108/Clutch/security/advisories/new)** for this repository.
+Use **[GitHub Private Vulnerability Reporting](https://github.com/fengsihao23-eng/DORA/security/advisories/new)** for this repository.
 
 Enable **Private vulnerability reporting** in the repository Settings → Security if it is not already on.
 
@@ -49,16 +49,16 @@ We coordinate public disclosure after a fix is available or an agreed embargo en
 
 **In scope (examples):**
 
-- Remote code execution via Clutch when processing untrusted workflow JSON or MCP payloads
+- Remote code execution via DORA when processing untrusted workflow JSON or MCP payloads
 - Sidecar HTTP/WebSocket APIs reachable beyond the Tauri WebView without user intent
 - Credential leakage via logs, debug APIs, or crash reports
 - Path traversal or workspace escape in filesystem tools
 
 **Out of scope (examples):**
 
-- Issues that require physical access to an unlocked machine with Clutch already running
-- Misconfiguration of third-party CLIs (Claude Code, Codex, etc.) outside Clutch
-- Vulnerabilities in upstream dependencies without a Clutch-specific exploit path (report upstream; tell us if a Clutch release bundles a fix)
+- Issues that require physical access to an unlocked machine with DORA already running
+- Misconfiguration of third-party CLIs (Claude Code, Codex, etc.) outside DORA
+- Vulnerabilities in upstream dependencies without a DORA-specific exploit path (report upstream; tell us if a DORA release bundles a fix)
 
 ## Known limitations (current release)
 
@@ -68,7 +68,7 @@ Summary only — details in [`docs/OPEN_SOURCE_RELEASE.md`](docs/OPEN_SOURCE_REL
 |-------|------------------|---------|
 | Sidecar API / WebSocket | `CLUTCH_SIDECAR_TOKEN` Bearer + WS `?token=` when launched via Tauri; `127.0.0.1` only | — |
 | Debug API / OpenAPI | Disabled in packaged (PyInstaller) sidecar; opt-in via `CLUTCH_DEBUG_API=1` | — |
-| API key storage | macOS Keychain (`com.clutch.app`) on Darwin; legacy `models.json` when `CLUTCH_USE_KEYCHAIN=0` | — |
+| API key storage | macOS Keychain (`com.dora.app`) on Darwin; legacy `models.json` when `CLUTCH_USE_KEYCHAIN=0` | — |
 | CLI permissions | `--dangerously-skip-permissions` on some adapters | **D30** — documented; not gated (OSR-09) |
 | Linux `glib` (cargo) | Tauri 2.x → gtk 0.18 → `glib` 0.18.5 ([RUSTSEC-2024-0429](https://rustsec.org/advisories/RUSTSEC-2024-0429.html)); not reachable on macOS builds | Upgrade when Tauri/wry moves Linux backend off gtk3 |
 
@@ -76,13 +76,13 @@ Reporting these as **hardening gaps** is welcome; we track them on the OSR roadm
 
 ### Upstream-blocked cargo alerts
 
-Some Dependabot **cargo** findings on `apps/desktop/src-tauri/Cargo.lock` cannot be patched in Clutch alone because Tauri’s Linux WebView stack (`wry` → `gtk` 0.18 → `webkit2gtk`) requires `glib ^0.18`. Fixed `glib` (≥ 0.20) ships with gtk-rs **0.20+ / GTK4**, which Tauri 2.x has not migrated to yet ([tauri#12048](https://github.com/tauri-apps/tauri/issues/12048)). We keep Tauri on the latest 2.x release, re-check on each bump, and document accepted risk for **Linux-only** transitive deps. macOS and Windows builds do not link this chain.
+Some Dependabot **cargo** findings on `apps/desktop/src-tauri/Cargo.lock` cannot be patched in DORA alone because Tauri’s Linux WebView stack (`wry` → `gtk` 0.18 → `webkit2gtk`) requires `glib ^0.18`. Fixed `glib` (≥ 0.20) ships with gtk-rs **0.20+ / GTK4**, which Tauri 2.x has not migrated to yet ([tauri#12048](https://github.com/tauri-apps/tauri/issues/12048)). We keep Tauri on the latest 2.x release, re-check on each bump, and document accepted risk for **Linux-only** transitive deps. macOS and Windows builds do not link this chain.
 
 ### CLI tool permissions (current behavior)
 
-Clutch **defaults to** passing `--dangerously-skip-permissions` to supported local CLIs (e.g. Claude Code, Antigravity) so workflows and Hybrid sessions can run without interactive CLI prompts. This **disables those CLIs' own** tool/write confirmation UI within the authorized workspace.
+DORA **defaults to** passing `--dangerously-skip-permissions` to supported local CLIs (e.g. Claude Code, Antigravity) so workflows and Hybrid sessions can run without interactive CLI prompts. This **disables those CLIs' own** tool/write confirmation UI within the authorized workspace.
 
-See [`README.md`](README.md) §安全与 CLI 权限 and decision **D30** in [`memory/DECISIONS.md`](memory/DECISIONS.md). The in-app Permission menu (`ask` / `full`, etc.) governs **Clutch MCP gating** for the built-in agent; it does **not** currently remove this CLI flag.
+See [`README.md`](README.md) §安全与 CLI 权限 and decision **D30** in [`memory/DECISIONS.md`](memory/DECISIONS.md). The in-app Permission menu (`ask` / `full`, etc.) governs **DORA MCP gating** for the built-in agent; it does **not** currently remove this CLI flag.
 
 ## Secure development
 

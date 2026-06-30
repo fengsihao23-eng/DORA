@@ -8,7 +8,7 @@ from src.agent_prompt import compose_agent_system_prompt
 def test_compose_agent_system_prompt_includes_runtime_model_for_clutch_agent() -> None:
     agent = {
         "id": "clutch-agent",
-        "name": "Clutch Agent",
+        "name": "DORA Agent",
         "agentType": "clutch",
     }
     prompt = compose_agent_system_prompt(

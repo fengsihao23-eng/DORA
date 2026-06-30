@@ -1,5 +1,5 @@
 {
-  "name": "@clutch/desktop",
+  "name": "@dora/desktop",
   "private": true,
   "version": "1.0.1",
   "type": "module",
@@ -15,7 +15,7 @@
     "tauri:e2e": "tauri dev --features e2e-testing --config src-tauri/tauri.e2e.conf.json"
   },
   "dependencies": {
-    "@clutch/shared-types": "workspace:*",
+    "@dora/shared-types": "workspace:*",
     "@google/genai": "^2.10.0",
     "@tailwindcss/vite": "^4.3.2",
     "@tauri-apps/api": "2",

@@ -64,7 +64,7 @@ async function sidecarFetch(input: string, init?: RequestInit): Promise<Response
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(
-      `Cannot reach Clutch Sidecar (${detail}). Dev uses port ${SIDECAR_DEV_PORT}; packaged app uses ${SIDECAR_PROD_PORT}.`,
+      `Cannot reach DORA Sidecar (${detail}). Dev uses port ${SIDECAR_DEV_PORT}; packaged app uses ${SIDECAR_PROD_PORT}.`,
     );
   }
 }

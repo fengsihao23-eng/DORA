@@ -233,7 +233,7 @@ def execute_agent_task(
                 for log_line in clutch_logs:
                     logs.append(with_agent_prefix(agent_ref, log_line, label=label))
             except Exception as exc:
-                output = f"Could not run Clutch task with {display_name}. ({exc})"
+                output = f"Could not run DORA task with {display_name}. ({exc})"
                 logs.append(agent_line(agent_ref, f"ERROR: {exc}", label=label))
                 return AgentTaskResult(
                     agent=display_name,

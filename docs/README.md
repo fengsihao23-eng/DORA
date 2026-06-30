@@ -1,4 +1,4 @@
-# Clutch 文档索引
+# DORA 文档索引
 
 > 仓库根目录只保留 **GitHub 社区约定**与 **Agent 治理入口**；产品与架构长文集中在本目录。  
 > 五层文档治理见 [`document-governance.md`](./document-governance.md)。

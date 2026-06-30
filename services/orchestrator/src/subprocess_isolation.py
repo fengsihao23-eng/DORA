@@ -5,6 +5,8 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 
+from src.subprocess_utils import normalize_command_executable
+
 
 @dataclass(frozen=True)
 class IsolatedRunResult:
@@ -15,6 +17,7 @@ class IsolatedRunResult:
 
 
 def run_isolated(command: list[str], *, cwd: str | None = None, timeout: float = 10.0) -> IsolatedRunResult:
+    command = normalize_command_executable(command)
     proc = subprocess.run(
         command,
         cwd=cwd,

@@ -13,7 +13,8 @@ from src.image_router import resolve_image_backend
 from src.llm.router import BUILTIN_MODELS, DEFAULT_MODEL_ID, LLMProviderRouter, ModelKind, ModelSpec, ProviderId
 from src.preferences_storage import tr
 
-CONFIG_ENV = "CLUTCH_MODELS_CONFIG"
+CONFIG_ENV = "DORA_MODELS_CONFIG"
+LEGACY_CONFIG_ENV = "CLUTCH_MODELS_CONFIG"
 
 _VALID_IMAGE_BACKENDS = frozenset({"", "agnes", "openai_images"})
 _VALID_PROVIDERS: frozenset[str] = frozenset(
@@ -22,7 +23,7 @@ _VALID_PROVIDERS: frozenset[str] = frozenset(
 
 
 def config_path() -> Path:
-    override = os.environ.get(CONFIG_ENV)
+    override = os.environ.get(CONFIG_ENV) or os.environ.get(LEGACY_CONFIG_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

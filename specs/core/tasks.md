@@ -1,4 +1,4 @@
-# Clutch — 开发任务清单（第 6 步）
+# DORA — 开发任务清单（第 6 步）
 
 > 自 [`proposal.md`](./proposal.md)（归档指针）§6、§10 拆解。**M0–M4 已全部验收** — 状态见 [`memory/ROADMAP.md`](../../memory/ROADMAP.md)；交付见 [`memory/archive/`](../../memory/archive/)。  
 > **本文件不维护 ✅/❌** — 仅保留任务定义、完成标准与 **Verification 命令**。
@@ -40,7 +40,7 @@
 |----|------|-----|----------|--------------|
 | M0-01 | FastAPI Sidecar 健康检查与 CORS | FR-07-02, FR-07-04 | `/health` 可用；仅 `127.0.0.1:8123` | `uv run pytest tests/test_health.py -v` |
 | M0-02 | WebSocket 连接与信封格式 | FR-03-05 | `event` + `data`；含 `state_patch`；**无**侧栏调试按钮（联调靠 pytest + 主聊天 `submitChatMessage`） | `uv run pytest tests/test_ws_state_patch.py -v` |
-| M0-03 | 前端 WebSocket store（替换 mock 驱动） | FR-02-04 | `App.tsx` 投影 `ClutchState`；禁止 `setTimeout` 编排 | `pnpm build`；`CLUTCH_STRICT_MOCK=1 ./scripts/check-doc-drift.sh` |
+| M0-03 | 前端 WebSocket store（替换 mock 驱动） | FR-02-04 | `App.tsx` 投影 `ClutchState`；禁止 `setTimeout` 编排 | `pnpm build`；`DORA_STRICT_MOCK=1 ./scripts/check-doc-drift.sh` |
 | M0-04 | Vite 代理 `/api`、`/ws` → 8123 | — | `pnpm dev` 可连 Sidecar | Sidecar 启动后 `curl -s http://127.0.0.1:8123/health` 返回 200 |
 | M0-05 | Tauri 拉起 Sidecar 生命周期 | FR-07-01, FR-07-02 | 单入口启动；失败有明确错误 | `pnpm tauri dev` 启动后 `/health` 可达，无需手动开第二个终端 |
 | M0-06 | `ClutchState` 共享类型对齐复审 | FR-03-02 | TS `ClutchState` 与 Python `state.py` 字段一致 | 人工 diff `packages/shared-types` ↔ `services/orchestrator/src/state.py`；`pnpm build` 无类型错误 |
@@ -78,7 +78,7 @@
 | M2-03 | Overview / Flow 接 `state_patch` | FR-02-04, FR-02-07 | 活跃节点高亮；Overview 摘要随 WS 更新 | `state_patch` 改变 `active_node_id` 后 Flow 高亮对应节点 |
 | M2-04 | Human Gate UI | FR-04-01–05 | Approve / Reject / Retry + 审计 | 触发 `human_required` 后三按钮可用；操作后 Chat/Terminal 有 `[SUPERVISOR]` 行 |
 | M2-05 | LangGraph `interrupt_before` 人工闸门 | FR-04-02–04 | `human_decision` resume 后继续执行 | `uv run pytest tests/test_human_gate.py -v` |
-| M2-06 | 废弃 `mockData.ts` 编排逻辑 | proposal §15 | 仅保留可选 demo 种子；`api.ts` 无 mock 编排 | `CLUTCH_STRICT_MOCK=1 ./scripts/check-doc-drift.sh` 通过 |
+| M2-06 | 废弃 `mockData.ts` 编排逻辑 | proposal §15 | 仅保留可选 demo 种子；`api.ts` 无 mock 编排 | `DORA_STRICT_MOCK=1 ./scripts/check-doc-drift.sh` 通过 |
 | M2-07 | 运行历史持久化 + 侧栏入口 | D3, FR-02-01 | 可查看过往 run、状态、时间；**点选会话可加载完整 messages**（D11） | `uv run pytest tests/test_run_history.py tests/test_run_state_store.py -v`；侧栏列表非空 |
 | M2-08 | 底部状态栏接真实状态 | FR-02-08 | Branch / Mode / Flow 来自 `ClutchState` 或运行上下文，非硬编码 | 切换工作流或 `state_patch` 后状态栏文案同步变化 |
 | M2-09 | 工作区选择与授权 UX | FR-02-01, proposal §13 | 用户选择本地项目根目录并授权；`Header` 面包屑显示真实项目名；未授权时 Adapter 不读盘 | 选目录后 Sidecar 收到 `workspace_path`；Header 面包屑与所选工作区一致 |
@@ -119,7 +119,7 @@
 | M3-F02 | `_handle_agent_task` 写入输出并消费解析输入 | 每节点执行后 `node_outputs[id]=output`；下游收到上游文本 | `uv run pytest tests/test_compiler.py -k handoff -v` |
 | M3-F03 | `workflow_projection` 与 `current_instruction` 对齐 | patch 反映链式执行结果，不单锁用户首句 | `uv run pytest tests/test_workflow_projection.py -v` |
 | M3-F04 | Flow 注入 Agent `markdownDoc` | 非生图任务使用 `_compose_agent_system_prompt` 或共享模块 | pytest 断言 prompt 含 protocol 片段 |
-| M3-F05 | Flow 内 Clutch 对话走 MCP ReAct | 有 `mcpServerIds` 时同 Plain Chat；`modelId` 传入 `mcp_react` | `uv run pytest tests/test_agent_executor.py -k clutch -v` |
+| M3-F05 | Flow 内 DORA 对话走 MCP ReAct | 有 `mcpServerIds` 时同 Plain Chat；`modelId` 传入 `mcp_react` | `uv run pytest tests/test_agent_executor.py -k clutch -v` |
 | M3-F06 | 生图节点使用上游输出作 prompt | Artist 节点 `task_instruction` = Researcher `output` | `test_flow_image_uses_upstream_output` |
 | M3-F07 | 每 `agent_task` 增量 `state_patch` | 节点完成即 Chat 多一条消息；`active_agent` / `active_node_id` 更新 | mock forwarder 断言 patch 次数；手动两节点 Flow |
 | M3-F08 | 前端 Flow 等待态 | `running` 时按 `active_agent` 显示 thinking（复用单 Agent） | vitest 或手动 |

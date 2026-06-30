@@ -78,7 +78,7 @@ const zhTranslations: Record<string, string> = {
   "Activate Mode": "激活 模型",
 
   // Chat placeholders / messages
-  "Note: These settings only apply to the built-in Clutch Agent and MCP tools, and do not affect CLI Agents (such as Claude Code).": "提示：此权限模式仅适用于内置 Clutch 智能体与 MCP 工具，不影响 CLI 智能体（如 Claude Code）。",
+  "Note: These settings only apply to the built-in DORA Agent and MCP tools, and do not affect CLI Agents (such as Claude Code).": "提示：此权限模式仅适用于内置 DORA 智能体与 MCP 工具，不影响 CLI 智能体（如 Claude Code）。",
   "@Agent your feedback (Hybrid) — auto-continues downstream; Stop to pause": "@Agent 反馈修改意见（Hybrid）— 精修后自动继续；可先停止再改",
   "Ask @Agent or describe your workflow...": "向 @Agent 提问，或描述工作流任务…",
   "Ask your AI Agent anything...": "向 AI 智能体提问…",
@@ -94,7 +94,7 @@ const zhTranslations: Record<string, string> = {
   "Run Workflow": "运行工作流",
   "Run SOP": "运行 SOP",
   "Start a supervised session": "开始新的监督会话",
-  "Select a workspace and start a workflow, or type an instruction below. Clutch will orchestrate AI Agents and ask for your approval when needed.": "选择工作区并启动工作流，或直接在下方输入指令。Clutch 会编排 AI 智能体，并在需要时请你审批。",
+  "Select a workspace and start a workflow, or type an instruction below. DORA will orchestrate AI Agents and ask for your approval when needed.": "选择工作区并启动工作流，或直接在下方输入指令。DORA 会编排 AI 智能体，并在需要时请你审批。",
   "Start a single agent session": "开始单智能体会话",
   "Select a workspace and type an instruction below to chat with the agent directly.": "选择工作区并在下方输入指令，直接与智能体进行对话。",
   "Authorize workspace": "授权工作区",
@@ -157,7 +157,7 @@ const zhTranslations: Record<string, string> = {
   "Confirm": "确认",
   "Reload": "重新加载",
   "Thinking...": "思考中...",
-  "Clutch Agent": "Clutch 智能体",
+  "DORA Agent": "DORA 智能体",
   "Settings": "设置",
   "Default Group": "默认分组",
   "Move to Group": "移动至分组",
@@ -384,11 +384,11 @@ const zhTranslations: Record<string, string> = {
   "Agent Name": "智能体名称",
   "e.g. Orchestration Dispatcher v2.0": "例如：编排调度器 v2.0",
   "Agent Type": "智能体类型",
-  "Built-in agent uses Clutch models. Pick a default model below or switch at runtime in chat.": "内置智能体使用 Clutch 模型。可在下方选择默认模型，或在对话中运行时切换。",
+  "Built-in agent uses DORA models. Pick a default model below or switch at runtime in chat.": "内置智能体使用 DORA 模型。可在下方选择默认模型，或在对话中运行时切换。",
   "No CLI tools are connected yet. Open Settings → AI Tools, connect a tool, and run Auto-configure to add more agent types here.": "尚未连接 CLI 工具。请打开 设置 → AI 工具，连接工具并运行自动配置以添加更多智能体类型。",
   "Use global default model": "使用全局默认模型",
   "No models configured yet. Add API keys or image models under Settings → Models first.": "尚未配置模型。请先在 设置 → 模型配置 中添加 API Key 或图像模型。",
-  "Clutch agents run on Sidecar models (chat or image). Leave empty to follow the global model in chat.": "Clutch 智能体运行在 Sidecar 模型上（对话或图像）。留空则跟随对话中的全局模型。",
+  "DORA agents run on Sidecar models (chat or image). Leave empty to follow the global model in chat.": "DORA 智能体运行在 Sidecar 模型上（对话或图像）。留空则跟随对话中的全局模型。",
   "Ollama Model": "Ollama 模型",
   "Ollama is not running.": "Ollama 未运行。",
   "Make sure the Ollama desktop application is open or that the Ollama daemon is running in the background.": "请确保 Ollama 桌面应用已打开，或后台 Ollama 守护进程正在运行。",
@@ -415,11 +415,11 @@ const zhTranslations: Record<string, string> = {
   "No matching active skills found.": "没有匹配的技能。",
   "No manual skills attached. Click \"Attach Skills\" to pick dynamic specifications.": "未挂载技能手册。点击「挂载技能」选择规范。",
   "MCP Hub Server Bindings": "MCP 服务网关绑定",
-  "Bind MCP servers from Settings → MCP Hub. Used when this agent runs on Clutch models.": "从 设置 → MCP 服务网关 绑定 MCP 服务。用于 Clutch 模型智能体。",
+  "Bind MCP servers from Settings → MCP Hub. Used when this agent runs on DORA models.": "从 设置 → MCP 服务网关 绑定 MCP 服务。用于 DORA 模型智能体。",
   "No enabled MCP servers in Hub. Add servers under Settings → MCP Hub first.": "网关中没有已启用的 MCP 服务。请先在 设置 → MCP 服务网关 中添加。",
   "Bound": "已绑定",
   "tools": "工具",
-  "Claude Code (Local CLI) agents use Skills and MCP installed in your local Claude Code environment — not Clutch MCP Hub bindings.": "Claude Code（本地 CLI）智能体使用本地 Claude Code 环境中的技能与 MCP，而非 Clutch MCP 网关绑定。",
+  "Claude Code (Local CLI) agents use Skills and MCP installed in your local Claude Code environment — not DORA MCP Hub bindings.": "Claude Code（本地 CLI）智能体使用本地 Claude Code 环境中的技能与 MCP，而非 DORA MCP 网关绑定。",
   "Deliverables Config & State Update Rules": "交付物配置与状态更新规则",
   "Define the scheduled file assets produced by this agent. If orchestrators find these assets absent, rejection alerts trigger:": "定义此智能体产出的计划文件资产。编排器若发现缺失将触发拒绝告警：",
   "File name (e.g. results.json)": "文件名（如 results.json）",
@@ -478,7 +478,7 @@ const zhTranslations: Record<string, string> = {
   "JSON": "JSON",
 
   // Models manager
-  "Choose which model Clutch uses for chat and workflows.": "选择 Clutch 用于对话与工作流的模型。",
+  "Choose which model DORA uses for chat and workflows.": "选择 DORA 用于对话与工作流的模型。",
   "Add image model": "添加图像模型",
   "Add API key": "添加 API Key",
   "Add custom image model": "添加自定义图像模型",
@@ -497,7 +497,7 @@ const zhTranslations: Record<string, string> = {
   "Save image model": "保存图像模型",
   "Saving…": "保存中…",
   "Update API key": "更新 API Key",
-  "Saved in Clutch and used for built-in models of this provider.": "保存在 Clutch 中，供该提供方的内置模型使用。",
+  "Saved in DORA and used for built-in models of this provider.": "保存在 DORA 中，供该提供方的内置模型使用。",
   "Provider": "提供方",
   "API key": "API Key",
   "Remove saved key": "移除已保存 Key",
@@ -555,7 +555,7 @@ const zhTranslations: Record<string, string> = {
 
   // Skills Registry
   "Global Skills Registry": "全局技能注册表",
-  "Mount directories skills hint": "挂载包含 SKILL.md 的目录。Clutch 会在刷新时自动检测 ~/.cursor/skills-cursor 与工作区 skills/ 文件夹。",
+  "Mount directories skills hint": "挂载包含 SKILL.md 的目录。DORA 会在刷新时自动检测 ~/.cursor/skills-cursor 与工作区 skills/ 文件夹。",
   "Search Paths": "搜索路径",
   "Paths stored in Application Support and scanned on refresh.": "路径保存在 Application Support，刷新时扫描。",
   "Rescan": "重新扫描",
@@ -572,7 +572,7 @@ const zhTranslations: Record<string, string> = {
 
   // AI Tools
   "AI Tools Integration": "AI 工具集成",
-  "Detected local AI CLIs on this machine. Connect only tools you want Clutch to route to.": "检测本机 AI 命令行工具。仅连接你希望 Clutch 调度的工具。",
+  "Detected local AI CLIs on this machine. Connect only tools you want DORA to route to.": "检测本机 AI 命令行工具。仅连接你希望 DORA 调度的工具。",
   "No AI command-line tools installed yet": "尚未安装 AI 命令行工具",
   "Install CLI tools hint": "请使用下方安装指南至少安装一个工具（如 Claude Code CLI、Aider 或 Ollama），然后点击连接。",
   "Scanning local toolchains…": "正在扫描本地工具链…",
@@ -662,9 +662,9 @@ const zhTranslations: Record<string, string> = {
   "Install an AI CLI (e.g. claude, codex, agy, ollama), then rescan.": "安装 AI CLI（如 claude、codex、agy、ollama）后重新扫描。",
 
   // Models error messages
-  "Cannot reach Clutch sidecar — start the backend on port 8124 (dev) or reopen the packaged app.": "无法连接 Clutch Sidecar — 开发环境请启动 8124 端口后端，或重新打开打包应用。",
-  "Sidecar session expired — quit Clutch (Cmd+Q) and reopen the app.": "Sidecar 会话已过期 — 请完全退出 Clutch（Cmd+Q）后重新打开。",
-  "Sidecar backend error — quit Clutch (Cmd+Q) and reopen the app.": "Sidecar 后端错误 — 请完全退出 Clutch（Cmd+Q）后重新打开。",
+  "Cannot reach DORA sidecar — start the backend on port 8124 (dev) or reopen the packaged app.": "无法连接 DORA Sidecar — 开发环境请启动 8124 端口后端，或重新打开打包应用。",
+  "Sidecar session expired — quit DORA (Cmd+Q) and reopen the app.": "Sidecar 会话已过期 — 请完全退出 DORA（Cmd+Q）后重新打开。",
+  "Sidecar backend error — quit DORA (Cmd+Q) and reopen the app.": "Sidecar 后端错误 — 请完全退出 DORA（Cmd+Q）后重新打开。",
   "Connection test failed.": "连接测试失败。",
   "Could not add image model.": "无法添加图像模型。",
   "Could not switch to this model.": "无法切换到此模型。",

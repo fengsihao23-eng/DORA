@@ -75,7 +75,7 @@ describe('mergeChatMessages', () => {
       createUserChatMessage('你好'),
       {
         id: 'agent_1',
-        agent: 'Clutch Agent',
+        agent: 'DORA Agent',
         avatar: '',
         time: '17:01',
         text: '你好！',
@@ -104,7 +104,7 @@ describe('mergeChatMessages', () => {
       createUserChatMessage('你好'),
       {
         id: 'agent_1',
-        agent: 'Clutch Agent',
+        agent: 'DORA Agent',
         avatar: '',
         time: '17:01',
         text: '你好！',
@@ -171,7 +171,7 @@ describe('mergeChatMessages', () => {
       createUserChatMessage('你好'),
       {
         id: 'agent_1',
-        agent: 'Clutch Agent',
+        agent: 'DORA Agent',
         avatar: '',
         time: '17:01',
         text: '你好！',
@@ -248,7 +248,7 @@ describe('preferRicherSessionPatch', () => {
           text: 'background reply',
         },
       ],
-    } as import('../types').ClutchState;
+    } as import('../types').DORAState;
 
     const patch = preferRicherSessionPatch(preferred, {
       status: 'running',
@@ -267,7 +267,7 @@ describe('shouldPreserveOptimisticRun', () => {
     ...userOnly,
     {
       id: 'agent_1',
-      agent: 'Clutch Agent',
+      agent: 'DORA Agent',
       avatar: '',
       time: '17:01',
       text: 'hi',
@@ -282,7 +282,7 @@ describe('shouldPreserveOptimisticRun', () => {
           workflow_id: '',
           status: 'running',
           messages: userOnly,
-        } as import('../types').ClutchState,
+        } as import('../types').DORAState,
         { status: 'idle', messages: withAgent },
       ),
     ).toBe(false);
@@ -296,7 +296,7 @@ describe('shouldPreserveOptimisticRun', () => {
           workflow_id: 'my-flow',
           status: 'running',
           messages: userOnly,
-        } as import('../types').ClutchState,
+        } as import('../types').DORAState,
         { status: 'idle' },
       ),
     ).toBe(true);
@@ -309,7 +309,7 @@ describe('isAuthoritativeMessageReplacement', () => {
       createUserChatMessage('hello'),
       {
         id: 'agent_1',
-        agent: 'Clutch',
+        agent: 'DORA',
         avatar: '',
         time: '12:00',
         text: 'hi there',
@@ -325,7 +325,7 @@ describe('isAuthoritativeMessageReplacement', () => {
       ...existing,
       {
         id: 'agent_1',
-        agent: 'Clutch',
+        agent: 'DORA',
         avatar: '',
         time: '12:00',
         text: 'hi there',

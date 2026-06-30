@@ -1,4 +1,4 @@
-"""PyInstaller entrypoint — bundled Clutch orchestrator sidecar."""
+"""PyInstaller entrypoint for the bundled DORA orchestrator sidecar."""
 
 from __future__ import annotations
 

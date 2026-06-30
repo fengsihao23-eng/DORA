@@ -1,4 +1,4 @@
-"""WorkflowCompiler — compile Clutch workflow JSON to LangGraph (M1-02)."""
+"""WorkflowCompiler — compile DORA workflow JSON to LangGraph."""
 
 from src.compiler.compiler import (
     CompilerState,

@@ -14,7 +14,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@clutch/shared-types':
+      '@dora/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
       '@google/genai':

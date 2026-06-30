@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 64" role="img" aria-label="Clutch logo">
-  <title>Clutch</title>
-  <g id="clutch-mark">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 64" role="img" aria-label="DORA logo">
+  <title>DORA</title>
+  <g id="dora-mark">
     <circle cx="32" cy="32" r="30" fill="#1D2447"/>
     <path
       fill="none"
@@ -10,7 +10,7 @@
       d="M 48 23.5 A 16 16 0 1 0 48 40.5"
     />
   </g>
-  <g id="clutch-wordmark" transform="translate(76 8) scale(1)">
+  <g id="dora-wordmark" transform="translate(76 8) scale(1)">
     <text
       x="0"
       y="38"
@@ -19,6 +19,6 @@
       font-size="40"
       font-weight="700"
       letter-spacing="-0.03em"
-    >Clutch</text>
+    >DORA</text>
   </g>
 </svg>

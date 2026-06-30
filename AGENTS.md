@@ -1,4 +1,4 @@
-# Clutch — Agent Instructions Index
+# DORA — Agent Instructions Index
 
 跨 AI 工具的统一入口。**不要在本文件维护实质规则**——规则只写在权威源里，本文件只做指针。
 

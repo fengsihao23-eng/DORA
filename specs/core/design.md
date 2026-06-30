@@ -1,4 +1,4 @@
-# Clutch — 视觉设计快照（Layer 2）
+# DORA — 视觉设计快照（Layer 2）
 
 > **权威 UI 规范**见 [`docs/UI_UX_GUIDELINES.md`](../../docs/UI_UX_GUIDELINES.md)（随实现演进更新）。  
 > 本文件为 Layer 2 占位快照：记录治理阶段已确认的方向，**不复制**完整规范条文。

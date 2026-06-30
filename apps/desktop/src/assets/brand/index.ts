@@ -1,4 +1,4 @@
-/** Clutch brand assets — SVG paths for UI and app packaging. */
+/** DORA brand assets — SVG paths for UI and app packaging. */
 export { default as clutchMarkUrl } from './clutch-mark.svg';
 export { default as clutchMarkOnNavyUrl } from './clutch-mark-on-navy.svg';
 export { default as clutchWordmarkUrl } from './clutch-wordmark.svg';

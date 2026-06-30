@@ -30,7 +30,7 @@ def should_compact(state: ClutchState, threshold: int = 15000) -> bool:
         return False
     
     # Read threshold from environment variable if present
-    env_threshold = os.environ.get("CLUTCH_COMPACT_THRESHOLD")
+    env_threshold = os.environ.get("DORA_COMPACT_THRESHOLD") or os.environ.get("CLUTCH_COMPACT_THRESHOLD")
     if env_threshold:
         try:
             threshold = int(env_threshold)

@@ -1,4 +1,4 @@
-"""Agent runtime type (Clutch / CLI) and per-agent model resolution."""
+"""Agent runtime type (DORA native / CLI) and per-agent model resolution."""
 
 from __future__ import annotations
 

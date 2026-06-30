@@ -32,13 +32,30 @@ struct SidecarAuthState {
 }
 
 #[tauri::command]
+fn dora_e2e_sandbox() -> Option<String> {
+    std::env::var("DORA_E2E_SANDBOX")
+        .ok()
+        .or_else(|| std::env::var("CLUTCH_E2E_SANDBOX").ok())
+}
+
+#[tauri::command]
 fn clutch_e2e_sandbox() -> Option<String> {
-    std::env::var("CLUTCH_E2E_SANDBOX").ok()
+    dora_e2e_sandbox()
+}
+
+#[tauri::command]
+fn dora_sidecar_token(state: tauri::State<SidecarAuthState>) -> String {
+    state.token.clone()
 }
 
 #[tauri::command]
 fn clutch_sidecar_token(state: tauri::State<SidecarAuthState>) -> String {
     state.token.clone()
+}
+
+#[tauri::command]
+fn dora_cpu_arch() -> String {
+    std::env::consts::ARCH.to_string()
 }
 
 #[tauri::command]
@@ -51,16 +68,14 @@ const SIDECAR_PORT: u16 = 8124;
 #[cfg(not(debug_assertions))]
 const SIDECAR_PORT: u16 = 8123;
 
-fn free_sidecar_port(port: u16) {
-    #[cfg(target_os = "macos")]
-    {
-        let script = format!("lsof -ti tcp:{port} -sTCP:LISTEN | xargs kill -9 2>/dev/null || true");
-        let _ = std::process::Command::new("sh")
-            .arg("-c")
-            .arg(script)
-            .status();
-        thread::sleep(Duration::from_millis(400));
+fn ensure_sidecar_port_free(port: u16) -> Result<(), String> {
+    let addr = format!("127.0.0.1:{port}");
+    if TcpStream::connect(&addr).is_ok() {
+        return Err(format!(
+            "Sidecar 端口 {port} 已被占用。请先完全退出已有 DORA/Sidecar 实例，或释放该端口后重试。"
+        ));
     }
+    Ok(())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -69,6 +84,9 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .invoke_handler(tauri::generate_handler![
+            dora_e2e_sandbox,
+            dora_sidecar_token,
+            dora_cpu_arch,
             clutch_e2e_sandbox,
             clutch_sidecar_token,
             clutch_cpu_arch
@@ -79,13 +97,13 @@ pub fn run() {
     {
         builder = builder.plugin(tauri_plugin_playwright::init_with_config(
             tauri_plugin_playwright::PluginConfig::new()
-                .socket_path("/tmp/clutch-tauri-playwright.sock"),
+                .socket_path("/tmp/dora-tauri-playwright.sock"),
         ));
     }
 
     builder
         .setup(|app| {
-            free_sidecar_port(SIDECAR_PORT);
+            ensure_sidecar_port_free(SIDECAR_PORT)?;
             let token = uuid::Uuid::new_v4().to_string();
             app.manage(SidecarAuthState {
                 token: token.clone(),
@@ -111,6 +129,7 @@ fn spawn_sidecar(app: &tauri::AppHandle, token: &str) -> Result<SidecarChild, St
             .shell()
             .sidecar("orchestrator")
             .map_err(|e| format!("无法加载 Sidecar 二进制：{e}"))?
+            .env("DORA_SIDECAR_TOKEN", token)
             .env("CLUTCH_SIDECAR_TOKEN", token)
             .spawn()
             .map_err(|e| format!("无法启动 Sidecar：{e}"))?;
@@ -144,12 +163,15 @@ fn spawn_dev_sidecar(token: &str) -> Result<std::process::Child, String> {
         "8124",
     ])
     .current_dir(&dir)
+    .env("DORA_SIDECAR_TOKEN", token)
     .env("CLUTCH_SIDECAR_TOKEN", token)
     .stdout(Stdio::null())
     .stderr(Stdio::null());
 
-    for (key, value) in std::env::vars().filter(|(k, _)| k.starts_with("CLUTCH_")) {
-        if key == "CLUTCH_SIDECAR_TOKEN" {
+    for (key, value) in std::env::vars()
+        .filter(|(k, _)| k.starts_with("DORA_") || k.starts_with("CLUTCH_"))
+    {
+        if key == "DORA_SIDECAR_TOKEN" || key == "CLUTCH_SIDECAR_TOKEN" {
             continue;
         }
         cmd.env(key, value);

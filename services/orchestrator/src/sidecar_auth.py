@@ -1,6 +1,6 @@
 """Loopback sidecar session token (OSR-08).
 
-When CLUTCH_SIDECAR_TOKEN is set (Tauri spawn), HTTP and WebSocket clients must
+When DORA_SIDECAR_TOKEN is set (Tauri spawn), HTTP and WebSocket clients must
 present the token. E2E sandboxes and plain pytest omit the env var.
 """
 
@@ -12,13 +12,13 @@ import secrets
 
 def auth_required() -> bool:
     """True when requests must carry the session token."""
-    if os.environ.get("CLUTCH_E2E_SANDBOX"):
+    if os.environ.get("DORA_E2E_SANDBOX") or os.environ.get("CLUTCH_E2E_SANDBOX"):
         return False
-    return bool(os.environ.get("CLUTCH_SIDECAR_TOKEN", "").strip())
+    return bool(expected_token())
 
 
 def expected_token() -> str | None:
-    token = os.environ.get("CLUTCH_SIDECAR_TOKEN", "").strip()
+    token = (os.environ.get("DORA_SIDECAR_TOKEN") or os.environ.get("CLUTCH_SIDECAR_TOKEN") or "").strip()
     return token or None
 
 

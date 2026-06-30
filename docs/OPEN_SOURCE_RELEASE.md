@@ -1,4 +1,4 @@
-# Clutch — OSR-xx 开源与 DMG 分发 Task 定义
+# DORA — OSR-xx 开源与 DMG 分发 Task 定义
 
 > **Historical planning notes have been archived.**  
 > Current execution status is maintained **ONLY** in [`memory/ROADMAP.md`](../memory/ROADMAP.md) §开源分发.  

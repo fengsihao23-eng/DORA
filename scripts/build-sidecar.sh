@@ -18,7 +18,7 @@ echo "== workflow_assets (repo templates only; no Application Support data) =="
 ls -1 "$assets/"
 
 echo "== build-sidecar: PyInstaller ($triple) =="
-uv run pyinstaller clutch.spec --noconfirm --clean
+uv run pyinstaller dora.spec --noconfirm --clean
 
 dest="$tauri_bin/orchestrator-$triple"
 cp -f "$orch/dist/orchestrator" "$dest"

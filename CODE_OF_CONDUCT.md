@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement at
-**[GitHub Issues](https://github.com/fancy1108/Clutch/issues)** (describe the
+**[GitHub Issues](https://github.com/fengsihao23-eng/DORA/issues)** (describe the
 incident; maintainers may follow up privately).
 
 For security vulnerabilities, use [`SECURITY.md`](SECURITY.md) — not public Issues.

@@ -1,6 +1,6 @@
-# Contributing to Clutch
+# Contributing to DORA
 
-Thank you for your interest in Clutch. This document explains how to contribute and what to expect when you open a pull request.
+Thank you for your interest in DORA. This document explains how to contribute and what to expect when you open a pull request.
 
 **Related:** [`docs/GOVERNANCE.md`](docs/GOVERNANCE.md) · [`docs/PROJECT_SCOPE.md`](docs/PROJECT_SCOPE.md) · [`docs/EXTENSIBILITY.md`](docs/EXTENSIBILITY.md)
 
@@ -8,7 +8,7 @@ Thank you for your interest in Clutch. This document explains how to contribute 
 
 ## Contribution Philosophy
 
-Clutch is currently maintained primarily by its original author.
+DORA is currently maintained primarily by its original author.
 
 While all contributions are welcome, **acceptance of pull requests is at the sole discretion of the maintainer.**
 

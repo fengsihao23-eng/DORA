@@ -302,7 +302,7 @@ def _route_generic_cli_hybrid(
     from src.shell_exec_runtime import run_generic_cli_turn
     from src.shell_session import get_shell_session_manager
 
-    timeout = float(os.environ.get("CLUTCH_CLAUDE_CLI_TIMEOUT", "600"))
+    timeout = float(os.environ.get("DORA_CLAUDE_CLI_TIMEOUT") or os.environ.get("CLUTCH_CLAUDE_CLI_TIMEOUT") or "600")
     binary = cli_binary or binary_name
     manager = get_shell_session_manager()
     snapshot = load_snapshot(run_id)
@@ -700,7 +700,7 @@ def _route_engine_raw(
         config = CLI_ROUTING_CONFIGS[agent_type]
         cli_binary = resolve_tool_binary(config["tool_id"])
         import os
-        if not cli_binary and os.environ.get("CLUTCH_E2E_FAKE_HYBRID") == "1":
+        if not cli_binary and (os.environ.get("DORA_E2E_FAKE_HYBRID") or os.environ.get("CLUTCH_E2E_FAKE_HYBRID")) == "1":
             cli_binary = config["binary_name"]
             
         display_name = "Antigravity" if config["binary_name"] == "agy" else config["binary_name"].title()
@@ -711,9 +711,9 @@ def _route_engine_raw(
             raise RuntimeError(
                 tr(
                     f"{display_name} CLI is connected but the `{config['binary_name']}` binary was not found. "
-                    f"Restart Clutch after install, or ensure it is on PATH.",
+                    f"Restart DORA after install, or ensure it is on PATH.",
                     f"{display_name} CLI 已连接，但未找到 `{config['binary_name']}` 可执行文件。"
-                    f"请安装后重启 Clutch，或确认其在 PATH 中。",
+                    f"请安装后重启 DORA，或确认其在 PATH 中。",
                 )
             )
 
@@ -828,7 +828,7 @@ def _route_engine_raw(
     router = get_router()
     spec, model_id = resolve_model_for_agent(router, agent)
     engine_name = spec.name
-    logs.append(f"Routing task to Clutch model ({engine_name}) for agent {agent_name}.")
+    logs.append(f"Routing task to DORA model ({engine_name}) for agent {agent_name}.")
 
     chat_history = history
     if not chat_history:
@@ -839,10 +839,10 @@ def _route_engine_raw(
 
     try:
         output = router.chat(chat_history, model_id=model_id)
-        logs.append(f"Clutch model execution completed successfully via {engine_name}.")
+        logs.append(f"DORA model execution completed successfully via {engine_name}.")
         return EngineResult(engine=engine_name, output=output, logs=logs)
     except Exception as exc:
-        logs.append(f"Clutch model execution failed: {exc}")
+        logs.append(f"DORA model execution failed: {exc}")
         raise RuntimeError(
             tr(
                 f"Cannot reach the configured model ({engine_name}). Add an API key in Settings → Models. ({exc})",

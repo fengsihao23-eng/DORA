@@ -13,7 +13,7 @@
     "jsx": "react-jsx",
     "paths": {
       "@/*": ["./src/*"],
-      "@clutch/shared-types": ["../../packages/shared-types/index.ts"]
+      "@dora/shared-types": ["../../packages/shared-types/index.ts"]
     },
     "allowImportingTsExtensions": true,
     "noEmit": true

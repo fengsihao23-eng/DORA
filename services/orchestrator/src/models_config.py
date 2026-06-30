@@ -27,11 +27,12 @@ from src.credentials.sources import (
     resolve_provider_credential_source,
 )
 
-CONFIG_ENV = "CLUTCH_MODELS_CONFIG"
+CONFIG_ENV = "DORA_MODELS_CONFIG"
+LEGACY_CONFIG_ENV = "CLUTCH_MODELS_CONFIG"
 
 
 def config_path() -> Path:
-    override = os.environ.get(CONFIG_ENV)
+    override = os.environ.get(CONFIG_ENV) or os.environ.get(LEGACY_CONFIG_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir
@@ -216,7 +217,7 @@ _TEST_TIMEOUT_SEC = 20.0
 def format_connection_error(exc: Exception) -> str:
     """Turn provider exceptions into short, user-facing copy."""
     raw = str(exc)
-    if os.environ.get("CLUTCH_DEBUG", "").strip() == "1":
+    if (os.environ.get("DORA_DEBUG") or os.environ.get("CLUTCH_DEBUG") or "").strip() == "1":
         return raw[:500]
     lower = raw.lower()
     if "429" in raw or "rate limit" in lower:
@@ -233,9 +234,9 @@ def format_connection_error(exc: Exception) -> str:
 
 
 def clear_provider_credential(router: LLMProviderRouter, provider_id: ProviderId) -> None:
-    """Remove a Clutch-managed provider key and rehydrate external sources (CC Switch, etc.)."""
+    """Remove a DORA-managed provider key and rehydrate external sources (CC Switch, etc.)."""
     if not is_clutch_managed_credential(provider_id):
-        raise ValueError("Only Clutch-managed credentials can be removed here.")
+        raise ValueError("Only DORA-managed credentials can be removed here.")
 
     router._api_keys.pop(provider_id, None)  # type: ignore[arg-type]
     from src.credentials.credential_store import use_keychain
@@ -390,6 +391,6 @@ def _e2e_fake_router() -> LLMProviderRouter:
 
 
 def get_router() -> LLMProviderRouter:
-    if os.environ.get("CLUTCH_E2E_FAKE_LLM") == "1":
+    if (os.environ.get("DORA_E2E_FAKE_LLM") or os.environ.get("CLUTCH_E2E_FAKE_LLM")) == "1":
         return _e2e_fake_router()
     return _router

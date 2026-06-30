@@ -322,7 +322,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "clutch-desktop"
+name = "dora-desktop"
 version = "1.0.1"
 dependencies = [
  "tauri",

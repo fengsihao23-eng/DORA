@@ -1,5 +1,5 @@
 {
-  "name": "@clutch/shared-types",
+  "name": "@dora/shared-types",
   "private": true,
   "version": "1.0.1",
   "type": "module",

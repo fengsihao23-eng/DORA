@@ -253,7 +253,7 @@ def test_run_mcp_react_registers_builtin_tools(monkeypatch) -> None:
         servers=[
             {
                 "id": "clutch-tools",
-                "name": "Clutch Builtin Tools",
+                "name": "DORA Builtin Tools",
                 "transport": "virtual",
                 "virtual": True,
             }
@@ -288,7 +288,7 @@ def test_run_mcp_react_builtin_apply_patch_records_files_changed(tmp_path, monke
     patch = "*** Begin Patch\n*** Add File: added.txt\n+hi\n*** End Patch"
     outcome = run_mcp_react_loop(
         messages=[{"role": "user", "content": "add"}],
-        servers=[{"id": "clutch-tools", "name": "Clutch Builtin Tools", "virtual": True}],
+        servers=[{"id": "clutch-tools", "name": "DORA Builtin Tools", "virtual": True}],
         approved_tool={
             "tool_call_id": "tc1",
             "func_name": "clutch-tools__apply_patch",

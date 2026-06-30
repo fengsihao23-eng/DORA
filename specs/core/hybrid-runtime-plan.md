@@ -1,9 +1,9 @@
 # D25 · Hybrid Runtime 执行计划（HRT）
 
-> **Task 定义 + Verification 手册**（D25 ShellSession + `SHELL_EXEC`）。  
-> **验收状态：** 仅 [`memory/ROADMAP.md`](../../memory/ROADMAP.md) §D25 — **本文件不维护 ✅/❌**。  
-> **设计参考（只读）：** [`docs/research/pty-session.md`](../../docs/research/pty-session.md)  
-> **决策：** D25 · D27 · D28 — [`memory/DECISIONS.md`](../../memory/DECISIONS.md)  
+> **Task 定义 + Verification 手册**（D25 ShellSession + `SHELL_EXEC`）。
+> **验收状态：** 仅 [`memory/ROADMAP.md`](../../memory/ROADMAP.md) §D25 — **本文件不维护 ✅/❌**。
+> **设计参考（只读）：** [`docs/research/pty-session.md`](../../docs/research/pty-session.md)
+> **决策：** D25 · D27 · D28 — [`memory/DECISIONS.md`](../../memory/DECISIONS.md)
 > **交付索引：** [`memory/DELIVERABLES.md`](../../memory/DELIVERABLES.md) · [`memory/archive/DELIVERABLES-HRT.md`](../../memory/archive/DELIVERABLES-HRT.md)
 
 ---
@@ -31,8 +31,8 @@
 ### 1.3 启用方式
 
 ```bash
-export CLUTCH_RUNTIME_MODE=hybrid
-pnpm --filter @clutch/desktop tauri dev
+export DORA_RUNTIME_MODE=hybrid
+pnpm --filter @dora/desktop tauri dev
 ```
 
 默认 `legacy`；Hybrid 失败应 fallback legacy（验收 #15）。
@@ -86,7 +86,7 @@ pnpm --filter @clutch/desktop tauri dev
 
 ### 3.2 多 session（HRT-08 后 · §F 门禁）
 
-> 启用：`export CLUTCH_RUNTIME_MODE=hybrid && pnpm --filter @clutch/desktop tauri dev`  
+> 启用：`export DORA_RUNTIME_MODE=hybrid && pnpm --filter @dora/desktop tauri dev`
 > 证据：`runs/verification/YYYY-MM-DD-hrt-f-multi-session.md`（run_id + `./scripts/export-run-debug.sh` 摘录）
 
 | # | 场景 | 通过标准 |
@@ -133,7 +133,7 @@ pnpm --filter @clutch/desktop tauri dev
 
 | 存储 | 路径 | 用途 |
 |------|------|------|
-| 会话 state | `~/Library/Application Support/clutch_dev/sessions/states/{run_id}.json` | messages + terminal_logs |
+| 会话 state | `~/Library/Application Support/dora_dev/sessions/states/{run_id}.json` | messages + terminal_logs |
 | 会话列表 | `.../sessions/history.json` | 侧栏元数据 |
 | Shell snapshot | `.../shell_snapshots/{run_id}.json` | ↻ 续作 |
 | **目标 audit** | `.../logs/hybrid/{date}.jsonl` | HRT-05 新增 |

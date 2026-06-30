@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Clutch environment doctor — checks toolchain and platform for local dev / DMG smoke.
+# DORA environment doctor — checks toolchain and platform for local dev / DMG smoke.
 # Exit 0 = all required checks pass; non-zero = at least one required failure.
 set -uo pipefail
 
@@ -31,7 +31,7 @@ version_ge() {
   return 0
 }
 
-echo "== Clutch doctor =="
+echo "== DORA doctor =="
 echo "Repo: $root"
 echo ""
 

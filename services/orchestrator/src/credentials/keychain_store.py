@@ -1,4 +1,4 @@
-"""macOS Keychain storage for Clutch-managed provider API keys (OSR-13)."""
+"""macOS Keychain storage for DORA-managed provider API keys."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Iterable
 
 logger = logging.getLogger(__name__)
 
-KEYRING_SERVICE = "com.clutch.app"
+KEYRING_SERVICE = "com.dora.app"
 _MANAGED_PROVIDERS = frozenset({"deepseek", "openai", "anthropic", "google", "ollama", "custom"})
 _cached_provider_keys: dict[str, str] | None = None
 _acl_stabilized = False
@@ -31,7 +31,11 @@ def _acl_migration_flag_path() -> Path:
 
 def use_keychain() -> bool:
     """Keychain is the default credential store on macOS unless explicitly disabled."""
-    flag = os.environ.get("CLUTCH_USE_KEYCHAIN", "").strip().lower()
+    flag = (
+        os.environ.get("DORA_USE_KEYCHAIN")
+        or os.environ.get("CLUTCH_USE_KEYCHAIN")
+        or ""
+    ).strip().lower()
     if flag in {"0", "false", "no", "off"}:
         return False
     if flag in {"1", "true", "yes", "on"}:
@@ -53,7 +57,11 @@ def _use_acl_any_app() -> bool:
     """Use Keychain ACL that survives adhoc-signed PyInstaller rebuilds (D31 / pre-OSR-11)."""
     if sys.platform != "darwin":
         return False
-    flag = os.environ.get("CLUTCH_KEYCHAIN_ACL", "").strip().lower()
+    flag = (
+        os.environ.get("DORA_KEYCHAIN_ACL")
+        or os.environ.get("CLUTCH_KEYCHAIN_ACL")
+        or ""
+    ).strip().lower()
     if flag in {"0", "false", "no", "off"}:
         return False
     return True

@@ -25,7 +25,8 @@ export interface OutputEvent {
 
 export interface ChatMessage {
   id: string;
-  agent: AgentRole;
+  /** Display name of the responding agent; custom user agents are allowed. */
+  agent: string;
   avatar: string;
   time: string;
   status?: 'COMPLETED' | 'FAILED' | 'RUNNING';

@@ -12,11 +12,12 @@ from src.preferences_storage import tr
 from src.workflow_validator import WorkflowValidationError, validate_workflow, workflows_dir
 
 WorkflowSource = Literal["template", "user"]
-USER_WORKFLOWS_ENV = "CLUTCH_USER_WORKFLOWS_DIR"
+USER_WORKFLOWS_ENV = "DORA_USER_WORKFLOWS_DIR"
+LEGACY_USER_WORKFLOWS_ENV = "CLUTCH_USER_WORKFLOWS_DIR"
 
 
 def user_workflows_dir() -> Path:
-    override = os.environ.get(USER_WORKFLOWS_ENV)
+    override = os.environ.get(USER_WORKFLOWS_ENV) or os.environ.get(LEGACY_USER_WORKFLOWS_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

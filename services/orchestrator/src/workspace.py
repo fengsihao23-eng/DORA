@@ -11,9 +11,11 @@ from pathlib import Path
 from typing import Any
 
 from src.preferences_storage import tr
+from src.subprocess_utils import clean_git_env
 
 _SKIP_DIRS = {".git", "node_modules", ".venv", "__pycache__", "dist", "target"}
-WORKSPACES_ENV = "CLUTCH_WORKSPACES_FILE"
+WORKSPACES_ENV = "DORA_WORKSPACES_FILE"
+LEGACY_WORKSPACES_ENV = "CLUTCH_WORKSPACES_FILE"
 
 _workspaces: dict[str, dict[str, str]] = {}
 _repository_groups: dict[str, dict[str, Any]] = {}
@@ -27,7 +29,7 @@ class WorkspaceError(PermissionError):
 
 
 def _store_path() -> Path:
-    override = os.environ.get(WORKSPACES_ENV)
+    override = os.environ.get(WORKSPACES_ENV) or os.environ.get(LEGACY_WORKSPACES_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir
@@ -288,6 +290,7 @@ def _run_git(root: Path, *args: str) -> subprocess.CompletedProcess[str] | None:
             ["git", "-C", str(root), *args],
             capture_output=True,
             text=True,
+            env=clean_git_env(ceiling=root.parent),
             timeout=5,
             check=False,
         )

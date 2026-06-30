@@ -4,12 +4,17 @@ from __future__ import annotations
 
 import json
 import os
-import sys
-import fcntl
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-_HISTORY_ENV = "CLUTCH_RUN_HISTORY_DIR"
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
+_HISTORY_ENV = "DORA_RUN_HISTORY_DIR"
+_LEGACY_HISTORY_ENV = "CLUTCH_RUN_HISTORY_DIR"
 _MAX_RECORDS = 200
 
 
@@ -19,7 +24,7 @@ def sessions_data_dir() -> Path:
 
 
 def _history_dir() -> Path:
-    override = os.environ.get(_HISTORY_ENV)
+    override = os.environ.get(_HISTORY_ENV) or os.environ.get(_LEGACY_HISTORY_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir
@@ -39,19 +44,39 @@ def _history_path_ready() -> Path:
     return path
 
 
+@contextmanager
+def _file_lock(handle, *, exclusive: bool):
+    if os.name == "nt":
+        mode = msvcrt.LK_LOCK if exclusive else getattr(msvcrt, "LK_RLCK", msvcrt.LK_LOCK)
+        handle.seek(0)
+        msvcrt.locking(handle.fileno(), mode, 1)
+        try:
+            yield
+        finally:
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        return
+
+    fcntl.flock(handle.fileno(), fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+    try:
+        yield
+    finally:
+        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+
 def _mutate_records(mutator) -> Any:
     path = _history_path_ready()
     with path.open("r+", encoding="utf-8") as handle:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-        handle.seek(0)
-        raw = handle.read().strip()
-        records: list[dict[str, Any]] = json.loads(raw) if raw else []
-        result = mutator(records)
-        handle.seek(0)
-        handle.truncate()
-        handle.write(json.dumps(records[:_MAX_RECORDS], indent=2, ensure_ascii=False))
-        handle.write("\n")
-        return result
+        with _file_lock(handle, exclusive=True):
+            handle.seek(0)
+            raw = handle.read().strip()
+            records: list[dict[str, Any]] = json.loads(raw) if raw else []
+            result = mutator(records)
+            handle.seek(0)
+            handle.truncate()
+            handle.write(json.dumps(records[:_MAX_RECORDS], indent=2, ensure_ascii=False))
+            handle.write("\n")
+            return result
 
 
 def _load_records() -> list[dict[str, Any]]:
@@ -59,19 +84,20 @@ def _load_records() -> list[dict[str, Any]]:
     if not path.is_file():
         return []
     with path.open("r", encoding="utf-8") as handle:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_SH)
-        raw = handle.read().strip()
-        if not raw:
-            return []
-        return json.loads(raw)
+        with _file_lock(handle, exclusive=False):
+            handle.seek(0)
+            raw = handle.read().strip()
+            if not raw:
+                return []
+            return json.loads(raw)
 
 
 def _save_records(records: list[dict[str, Any]]) -> None:
     path = _history_path_ready()
     with path.open("w", encoding="utf-8") as handle:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-        handle.write(json.dumps(records[:_MAX_RECORDS], indent=2, ensure_ascii=False))
-        handle.write("\n")
+        with _file_lock(handle, exclusive=True):
+            handle.write(json.dumps(records[:_MAX_RECORDS], indent=2, ensure_ascii=False))
+            handle.write("\n")
 
 
 def append_run_record(record: dict[str, Any]) -> dict[str, Any]:

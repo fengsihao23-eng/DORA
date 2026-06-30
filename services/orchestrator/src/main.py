@@ -1,4 +1,4 @@
-"""Clutch orchestration sidecar — M0 skeleton with ClutchState projection."""
+"""DORA orchestration sidecar with ClutchState-compatible projection."""
 
 from __future__ import annotations
 
@@ -67,7 +67,7 @@ async def _lifespan(app: FastAPI):
 
 _docs_disabled = not api_docs_enabled()
 app = FastAPI(
-    title="Clutch Orchestrator",
+    title="DORA Orchestrator",
     version="1.0.0",
     lifespan=_lifespan,
     **(
@@ -87,7 +87,7 @@ app.add_middleware(
 
 
 class SidecarAuthMiddleware(BaseHTTPMiddleware):
-    """OSR-08: require Bearer token when CLUTCH_SIDECAR_TOKEN is set."""
+    """Require a Bearer token when DORA_SIDECAR_TOKEN is set."""
 
     async def dispatch(self, request: Request, call_next):
         if request.method == "OPTIONS":
@@ -1113,7 +1113,7 @@ async def _llm_chat_reply(
     resolved_id = (agent_id or "").strip() or BUILTIN_AGENT_ID
     agent = get_agent_by_id(resolved_id)
     agent_ref = str(agent.get("id", resolved_id)) if agent else resolved_id
-    reply_label = str(agent.get("name", "Clutch Agent")) if agent else (state.get("active_agent") or "Builder")
+    reply_label = str(agent.get("name", "DORA Agent")) if agent else (state.get("active_agent") or "Builder")
 
     router = get_router()
     from src.agent_type import agent_type_from_record, is_clutch_agent, resolve_model_for_agent
@@ -1668,7 +1668,7 @@ async def _handle_plain_chat(
 
     resolved_id = (agent_id or "").strip() or BUILTIN_AGENT_ID
     agent = get_agent_by_id(resolved_id)
-    active_agent = str(agent.get("name", "Clutch Agent")) if agent else "Clutch Agent"
+    active_agent = str(agent.get("name", "DORA Agent")) if agent else "DORA Agent"
 
     if state["status"] == "running" and runtime_mode() == "hybrid":
         return state
@@ -2771,7 +2771,7 @@ def _build_agent_prompt_skeleton_fallback(name: str, description: str) -> str:
     mission = description.strip() or "Define your core execution task here."
     return (
         f"# {agent_name}\n\n"
-        f"You are **{agent_name}**, an operational AI agent in the Clutch workspace.\n\n"
+        f"You are **{agent_name}**, an operational AI agent in the DORA workspace.\n\n"
         f"## Mission\n{mission}\n\n"
         "## Operating Principles\n"
         "- Stay focused on the assigned task.\n"
@@ -3062,7 +3062,7 @@ async def auto_configure_tool_endpoint(body: ToolConnectRequest) -> dict[str, An
             status_code=400,
             detail={
                 "message": (
-                    f"{body.tool_id} uses Clutch's native HTTP integration "
+                    f"{body.tool_id} uses DORA's native HTTP integration "
                     "and does not need shell CLI auto-configure."
                 ),
             },

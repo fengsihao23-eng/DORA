@@ -14,7 +14,7 @@ def test_apply_delete_message_removes_message_and_hybrid_metadata() -> None:
     state = initial_state("run_delete_unit")
     state["messages"] = [
         {"id": "user_1", "agent": "User", "text": "hello", "avatar": "", "time": "12:00"},
-        {"id": "agent_1", "agent": "Clutch", "text": "hi", "avatar": "", "time": "12:01"},
+        {"id": "agent_1", "agent": "DORA", "text": "hi", "avatar": "", "time": "12:01"},
     ]
     state["hybrid_executions"] = {
         "agent_1": {"rawOutput": "stdout", "outputEvents": []},
@@ -34,7 +34,7 @@ def test_delete_message_over_websocket() -> None:
     state = initial_state(run_id)
     state["messages"] = [
         {"id": "user_1", "agent": "User", "text": "hello", "avatar": "", "time": "12:00"},
-        {"id": "agent_1", "agent": "Clutch", "text": "hi", "avatar": "", "time": "12:01"},
+        {"id": "agent_1", "agent": "DORA", "text": "hi", "avatar": "", "time": "12:01"},
     ]
     _run_states[run_id] = state
 

@@ -6,8 +6,8 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DESKTOP="$REPO_ROOT/apps/desktop"
 VITE_URL="http://127.0.0.1:3000/"
-VITE_LOG="${REPO_ROOT}/.clutch-vite-dev.log"
-VITE_PID_FILE="${REPO_ROOT}/.clutch-vite.pid"
+VITE_LOG="${REPO_ROOT}/.dora-vite-dev.log"
+VITE_PID_FILE="${REPO_ROOT}/.dora-vite.pid"
 
 start_vite_daemon() {
   : >"$VITE_LOG"
@@ -63,6 +63,7 @@ else
   echo "[tauri-dev] Reusing existing Vite on :3000"
 fi
 
-export CLUTCH_RUNTIME_MODE="${CLUTCH_RUNTIME_MODE:-hybrid}"
+export DORA_RUNTIME_MODE="${DORA_RUNTIME_MODE:-${CLUTCH_RUNTIME_MODE:-hybrid}}"
+export CLUTCH_RUNTIME_MODE="${DORA_RUNTIME_MODE}"
 cd "$DESKTOP"
 exec pnpm tauri dev --no-dev-server-wait

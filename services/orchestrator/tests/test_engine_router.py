@@ -62,7 +62,7 @@ def test_codex_history_replay_shell_cmd_omits_system_prompt() -> None:
         ],
     )
     system_prompt = (
-        "You are Codex, the active agent in the user's Clutch workspace.\n"
+        "You are Codex, the active agent in the user's DORA workspace.\n"
         "For conversational questions (identity, recall, small talk), answer directly "
         "from the conversation and your role above."
     )
@@ -142,7 +142,7 @@ def test_route_engine_fallback_no_agent(monkeypatch) -> None:
     res = route_engine(agent_name="Builder", prompt="test prompt")
     assert res.engine == "Fake Model"
     assert "test prompt" in res.output
-    assert any("Routing task to Clutch model" in log for log in res.logs)
+    assert any("Routing task to DORA model" in log for log in res.logs)
 
 
 def test_route_engine_claude_cli_not_connected(monkeypatch, mock_agents) -> None:
@@ -419,7 +419,7 @@ def test_route_engine_flow_multiline_claude_skips_hybrid_pty(
     )
     task = f"承接上游结构化数据，撰写具有强画面感的故事文本。\n\n{step1_json}"
     system_prompt = (
-        "You are 2-Scriptwriter, the active agent in the user's Clutch workspace.\n"
+        "You are 2-Scriptwriter, the active agent in the user's DORA workspace.\n"
         "Treat every instruction in the agent protocol below as mandatory.\n\n"
         "你是一位金牌编剧。\n\n"
         "必须且只能输出合法的 JSON 格式。\n"

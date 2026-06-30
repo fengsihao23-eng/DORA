@@ -7,12 +7,13 @@ from typing import Literal
 
 RuntimeMode = Literal["legacy", "hybrid"]
 
-_RUNTIME_MODE_ENV = "CLUTCH_RUNTIME_MODE"
+_RUNTIME_MODE_ENV = "DORA_RUNTIME_MODE"
+_LEGACY_RUNTIME_MODE_ENV = "CLUTCH_RUNTIME_MODE"
 _DEFAULT_MODE: RuntimeMode = "legacy"
 
 
 def runtime_mode() -> RuntimeMode:
-    raw = os.environ.get(_RUNTIME_MODE_ENV, _DEFAULT_MODE).strip().lower()
+    raw = (os.environ.get(_RUNTIME_MODE_ENV) or os.environ.get(_LEGACY_RUNTIME_MODE_ENV) or _DEFAULT_MODE).strip().lower()
     if raw == "hybrid":
         return "hybrid"
     return "legacy"

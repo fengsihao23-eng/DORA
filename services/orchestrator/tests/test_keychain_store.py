@@ -47,7 +47,9 @@ class InMemoryKeyring(KeyringBackend):
 def keychain_backend(monkeypatch: pytest.MonkeyPatch) -> None:
     invalidate_provider_keys_cache()
     keyring.set_keyring(InMemoryKeyring())
+    monkeypatch.setenv("DORA_USE_KEYCHAIN", "1")
     monkeypatch.setenv("CLUTCH_USE_KEYCHAIN", "1")
+    monkeypatch.setenv("DORA_KEYCHAIN_ACL", "0")
     monkeypatch.setenv("CLUTCH_KEYCHAIN_ACL", "0")
     yield
     invalidate_provider_keys_cache()
@@ -98,6 +100,7 @@ def test_save_router_does_not_write_api_keys_to_file(tmp_path: Path, monkeypatch
 
 
 def test_use_keychain_respects_env_override(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DORA_USE_KEYCHAIN", "0")
     monkeypatch.setenv("CLUTCH_USE_KEYCHAIN", "0")
     assert use_keychain() is False
 
@@ -137,6 +140,8 @@ def test_load_all_provider_keys_uses_cache_until_invalidated() -> None:
 
 
 def test_set_provider_key_uses_security_acl_when_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(keychain_store.sys, "platform", "darwin")
+    monkeypatch.setenv("DORA_KEYCHAIN_ACL", "1")
     monkeypatch.setenv("CLUTCH_KEYCHAIN_ACL", "1")
     calls: list[list[str]] = []
 
@@ -152,7 +157,10 @@ def test_set_provider_key_uses_security_acl_when_enabled(monkeypatch: pytest.Mon
 
 
 def test_load_all_stabilizes_acl_once(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(keychain_store.sys, "platform", "darwin")
+    monkeypatch.setenv("DORA_KEYCHAIN_ACL", "1")
     monkeypatch.setenv("CLUTCH_KEYCHAIN_ACL", "1")
+    monkeypatch.setenv("DORA_STORAGE_DIR", str(tmp_path))
     monkeypatch.setenv("CLUTCH_STORAGE_DIR", str(tmp_path))
     stabilize_calls = {"count": 0}
     original = keychain_store._stabilize_keychain_acl
@@ -166,6 +174,10 @@ def test_load_all_stabilizes_acl_once(monkeypatch: pytest.MonkeyPatch, tmp_path:
         keychain_store,
         "get_provider_key",
         lambda provider_id: "sk-stabilize" if provider_id == "openai" else None,
+    )
+    monkeypatch.setattr(
+        "src.credentials.keychain_store.subprocess.run",
+        lambda cmd, **kwargs: subprocess.CompletedProcess(cmd, 0, "", ""),
     )
 
     load_all_provider_keys()
@@ -181,6 +193,8 @@ def test_load_all_stabilizes_acl_once(monkeypatch: pytest.MonkeyPatch, tmp_path:
 
 
 def test_get_provider_key_uses_security_find_when_acl_enabled(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(keychain_store.sys, "platform", "darwin")
+    monkeypatch.setenv("DORA_KEYCHAIN_ACL", "1")
     monkeypatch.setenv("CLUTCH_KEYCHAIN_ACL", "1")
     calls: list[list[str]] = []
 

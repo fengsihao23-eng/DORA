@@ -3,12 +3,25 @@
 from __future__ import annotations
 
 import subprocess
+import shlex
 from typing import Any
 
 from src.adapters.cli_adapter import CliAdapterError, run_cli
 from src.preferences_storage import tr
 from src.terminal_logs import TAG_CHECK, tagged
 from src.workspace import WorkspaceError, resolve_allowed_path, require_workspace
+
+
+def _normalize_command(command: Any) -> list[str] | None:
+    if isinstance(command, str):
+        try:
+            return shlex.split(command)
+        except ValueError:
+            return None
+    if isinstance(command, list):
+        argv = [str(part) for part in command]
+        return argv if all(part.strip() for part in argv) else None
+    return None
 
 
 def run_checks(checks: list[dict[str, Any]]) -> tuple[str, list[str]]:
@@ -28,30 +41,15 @@ def run_checks(checks: list[dict[str, Any]]) -> tuple[str, list[str]]:
         elif check_type in {"shell", "lint"}:
             command = check.get("command")
             root = str(require_workspace())
+            argv = _normalize_command(command)
+            if not argv:
+                logs.append(tagged(TAG_CHECK, f"check {index} invalid shell command"))
+                return "failed", logs
             try:
-                if isinstance(command, str):
-                    proc = subprocess.run(
-                        command,
-                        shell=True,
-                        cwd=root,
-                        capture_output=True,
-                        text=True,
-                        timeout=20.0,
-                        check=False,
-                    )
-                    if proc.returncode != 0:
-                        raise CliAdapterError(proc.stderr.strip() or proc.stdout.strip())
-                    logs.append(tagged(TAG_CHECK, f"check {index} shell OK"))
-                    if proc.stdout.strip():
-                        logs.append(proc.stdout.strip())
-                elif isinstance(command, list):
-                    result = run_cli([str(part) for part in command], cwd=root, timeout=20.0)
-                    logs.append(tagged(TAG_CHECK, f"check {index} shell OK: {' '.join(result.command)}"))
-                    if result.stdout.strip():
-                        logs.append(result.stdout.strip())
-                else:
-                    logs.append(tagged(TAG_CHECK, f"check {index} invalid shell command"))
-                    return "failed", logs
+                result = run_cli(argv, cwd=root, timeout=20.0)
+                logs.append(tagged(TAG_CHECK, f"check {index} shell OK: {' '.join(result.command)}"))
+                if result.stdout.strip():
+                    logs.append(result.stdout.strip())
             except (CliAdapterError, subprocess.TimeoutExpired, OSError) as exc:
                 logs.append(tagged(TAG_CHECK, f"check {index} shell FAILED: {exc}"))
                 return "failed", logs

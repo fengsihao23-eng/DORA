@@ -1,4 +1,4 @@
-# Clutch — Tauri · React 19 · FastAPI + LangGraph · 本地零代码多 Agent 编排
+# DORA — Tauri · React 19 · FastAPI + LangGraph · 本地零代码多 Agent 编排
 
 > **Canonical 权威源**：本文件为治理规则与开发纪律的**唯一完整条文**。其他 AI 指令文件（`AGENTS.md`、`.cursor/rules/*.mdc`、`.github/copilot-instructions.md`）仅作索引或精简指针，不得另行维护冲突规则。
 
@@ -34,7 +34,7 @@
 | 操作 | 命令 |
 |------|------|
 | 前端开发 | `pnpm dev`（仅 Web；桌面见下行） |
-| Tauri 桌面开发 | `export CLUTCH_RUNTIME_MODE=hybrid && pnpm tauri:dev` |
+| Tauri 桌面开发 | `export DORA_RUNTIME_MODE=hybrid && pnpm tauri:dev` |
 | 前端构建（校验） | `pnpm build` |
 | 后端启动（开发） | `cd services/orchestrator && uv run uvicorn src.main:app --reload --port 8124` |
 | 后端测试（校验） | `cd services/orchestrator && uv run pytest` |
@@ -161,7 +161,7 @@ WebSocket 信封格式（事件名在 `event`，载荷在 `data`）：
 - 前端：pnpm · Tailwind v4 · lucide-react · Motion · `@xyflow/react`。
 - 后端：uv · asyncio · type hints · LangGraph。
 - UI/UX 见 [`docs/UI_UX_GUIDELINES.md`](./docs/UI_UX_GUIDELINES.md)。
-- 产品命名：**Clutch** / **ClutchState**（禁止旧称 Vibe Workspace / VibeState）。
+- 产品命名：**DORA** / **ClutchState**（禁止旧称 Vibe Workspace / VibeState）。
 
 ---
 
@@ -169,7 +169,7 @@ WebSocket 信封格式（事件名在 `event`，载荷在 `data`）：
 
 ### Issue tracker
 
-Issues tracked in GitHub (fancy1108/Clutch) via `gh` CLI. External PRs are NOT a triage surface. See `docs/agents/issue-tracker.md`.
+Issues tracked in GitHub (fengsihao23-eng/DORA) via `gh` CLI. External PRs are NOT a triage surface. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

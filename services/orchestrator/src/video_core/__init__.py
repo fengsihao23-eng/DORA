@@ -1,4 +1,4 @@
-"""Video core — render, stitch, and export video assets for Clutch."""
+"""Video core — render, stitch, and export video assets for DORA."""
 
 from __future__ import annotations
 

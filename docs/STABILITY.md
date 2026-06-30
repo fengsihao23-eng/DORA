@@ -1,4 +1,4 @@
-# Clutch — 架构稳定性承诺
+# DORA — 架构稳定性承诺
 
 > **Normative policy only** — stability commitments, not implementation. Details: [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 
@@ -81,7 +81,7 @@ memory/                                    # 维护者运行态，非 API
 | 你想做… | 应依赖… | 应避免依赖… |
 |---------|---------|-------------|
 | 自定义 SOP | `workflow.schema.json` + 模板 JSON | Compiler 内部节点类型实现 |
-| MCP 工具 | 标准 MCP + Clutch 工作区授权 | Engine Router 私有钩子 |
+| MCP 工具 | 标准 MCP + DORA 工作区授权 | Engine Router 私有钩子 |
 | 外部仪表盘 | WS `state_patch`（接受字段变化） | 未文档化的 REST 端点 |
 | 第三方「插件」 | 见 [`EXTENSIBILITY.md`](./EXTENSIBILITY.md) | 替换 LangGraph / 重写 `clutchState.ts` |
 

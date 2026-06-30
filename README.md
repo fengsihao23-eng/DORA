@@ -1,10 +1,10 @@
-# Clutch
+# DORA
 
 本地 AI 多 Agent 编排与监督控制台（Tauri 桌面应用 + Python Sidecar）。
 
 ## 这是什么
 
-**Clutch** 面向独立开发者与技术运营人员，解决「单 Agent 对话上下文膨胀」和「多 Agent 协作过程黑盒、流程难改」两类工程痛点。它不是替代 Claude Code / Cursor 的生成能力，而是在本地加一层**可持久化、可观测、可编辑**的流程控制层：你在画布上零代码拖拽 SOP，系统用 LangGraph 调度本地 CLI、MCP 与大模型，并在统一工作台里全程监督执行与人工审批。
+**DORA** 面向独立开发者与技术运营人员，解决「单 Agent 对话上下文膨胀」和「多 Agent 协作过程黑盒、流程难改」两类工程痛点。它不是替代 Claude Code / Cursor 的生成能力，而是在本地加一层**可持久化、可观测、可编辑**的流程控制层：你在画布上零代码拖拽 SOP，系统用 LangGraph 调度本地 CLI、MCP 与大模型，并在统一工作台里全程监督执行与人工审批。
 
 **技术栈：** Tauri 2 · React 19 · FastAPI + LangGraph · 本地优先（Sidecar `localhost:8123`）
 
@@ -25,18 +25,18 @@
 
 **Hybrid 工作流监督台** — 多 Agent 协作、流程进度与 Token 统计一屏可见：
 
-![Clutch Hybrid 工作流监督台](./docs/images/Clutch_1.png)
+![DORA Hybrid 工作流监督台](./docs/images/DORA_1.png)
 
 **可视化 SOP 编排** — 在画布上零代码拖拽多 Agent 流水线：
 
-![Clutch 工作流画布编排](./docs/images/Clutch_2.png)
+![DORA 工作流画布编排](./docs/images/DORA_2.png)
 
 ## 仓库结构
 
 > 与磁盘一致（排除 `node_modules`、`.venv`、`dist` 等构建产物）。治理层五层标注见 [`docs/document-governance.md`](./docs/document-governance.md)。
 
 ```
-clutch/
+dora/
 ├── README.md                       # 项目入口（本页）
 ├── LICENSE · CHANGELOG.md          # 开源与版本（GitHub 约定放根目录）
 ├── SECURITY.md · CODE_OF_CONDUCT.md · CONTRIBUTING.md
@@ -137,20 +137,20 @@ pnpm install
 > **复制粘贴即可用（终端）：**
 >
 > ```bash
-> xattr -cr /Applications/Clutch.app && open -a Clutch
+> xattr -cr /Applications/DORA.app && open -a DORA
 > ```
 >
-> 或：**应用程序** → 右键 **Clutch** → **打开** → 确认打开。  
-> 详细说明与免责：[`docs/INSTALL.md`](./docs/INSTALL.md) · 每次 Release 说明见 [GitHub Releases](https://github.com/fancy1108/Clutch/releases)。
+> 或：**应用程序** → 右键 **DORA** → **打开** → 确认打开。
+> 详细说明与免责：[`docs/INSTALL.md`](./docs/INSTALL.md) · 每次 Release 说明见 [GitHub Releases](https://github.com/fengsihao23-eng/DORA/releases)。
 
 ### 从 Release 安装（终端用户 · macOS）
 
-从 [GitHub Releases](https://github.com/fancy1108/Clutch/releases) 下载 **macOS `.dmg`**（当前版本为未签名构建，这也是开源桌面应用的常见分发方式）：
+从 [GitHub Releases](https://github.com/fengsihao23-eng/DORA/releases) 下载 **macOS `.dmg`**（当前版本为未签名构建，这也是开源桌面应用的常见分发方式）：
 
 1. 下载对应架构的 DMG（Apple Silicon 选 `aarch64`）并拖入 **Applications**
 2. **首次打开**若被 Gatekeeper 拦截（含「**已损坏**」文案），任选其一：
-   - **Finder**：右键 **Clutch.app** → **打开** → 确认打开
-   - **终端（推荐，可复制）**：`xattr -cr /Applications/Clutch.app && open -a Clutch`
+   - **Finder**：右键 **DORA.app** → **打开** → 确认打开
+   - **终端（推荐，可复制）**：`xattr -cr /Applications/DORA.app && open -a DORA`
 3. 约 5s 内侧车应就绪：`curl -s http://127.0.0.1:8123/health` → `{"status":"ok"}`
 
 维护者发版：打 tag `v1.0.0`（或后续 `v1.x.x`）触发 [`.github/workflows/release.yml`](./.github/workflows/release.yml) 自动构建并上传 DMG；或本机 `cd apps/desktop && pnpm tauri build` 后手动上传到 Release。
@@ -160,12 +160,12 @@ pnpm install
 ### 从源码构建（开发者）
 
 ```bash
-git clone https://github.com/fancy1108/Clutch.git
-cd Clutch
+git clone https://github.com/fengsihao23-eng/DORA.git
+cd DORA
 ./scripts/doctor.sh
 pnpm install
 cd services/orchestrator && uv sync --extra dev && cd ../..
-export CLUTCH_RUNTIME_MODE=hybrid   # 可选
+export DORA_RUNTIME_MODE=hybrid   # 可选
 pnpm tauri:dev
 ```
 
@@ -175,17 +175,17 @@ pnpm tauri:dev
 
 ## 安全与 CLI 权限（重要）
 
-Clutch 通过本地 Sidecar（`127.0.0.1:8123` / 开发 `8124`）调度外部 AI CLI。请在使用前了解以下**当前版本**行为：
+DORA 通过本地 Sidecar（`127.0.0.1:8123` / 开发 `8124`）调度外部 AI CLI。请在使用前了解以下**当前版本**行为：
 
 ### CLI 默认跳过内置确认（`--dangerously-skip-permissions`）
 
-对 **Claude Code CLI**（`claude-cli`）与 **Antigravity CLI**（`agy-cli`）等已接入的引擎，Clutch **默认**在调用时追加 `--dangerously-skip-permissions`。这会**绕过**对应 CLI 自身的工具/写入确认提示，以便工作流与 Hybrid 会话自动跑通。
+对 **Claude Code CLI**（`claude-cli`）与 **Antigravity CLI**（`agy-cli`）等已接入的引擎，DORA **默认**在调用时追加 `--dangerously-skip-permissions`。这会**绕过**对应 CLI 自身的工具/写入确认提示，以便工作流与 Hybrid 会话自动跑通。
 
 | 含义 | 说明 |
 |------|------|
 | **适用场景** | 你已信任当前授权工作区，且接受 Agent 在该目录内自动执行工具调用 |
 | **风险** | CLI 可在工作区（及 CLI 自身权限可达范围）内改文件、跑命令，**不会**再逐项询问 |
-| **UI 中的 Permission 菜单** | 聊天栏旁 `ask` / `auto_edit` / `plan` / `full` 主要作用于 **Clutch 内置 Agent 的 MCP 门控**；**不改变**上述 CLI 的 `skip-permissions` 默认行为 |
+| **UI 中的 Permission 菜单** | 聊天栏旁 `ask` / `auto_edit` / `plan` / `full` 主要作用于 **DORA 内置 Agent 的 MCP 门控**；**不改变**上述 CLI 的 `skip-permissions` 默认行为 |
 
 **权限策略声明：** 现阶段默认维持跳过确认的设定。后续若安全策略调整为默认 `ask`（逐次询问），将同步更新本文与 [`SECURITY.md`](./SECURITY.md)。
 

@@ -56,14 +56,14 @@ def test_ws_plain_chat_without_workflow(monkeypatch) -> None:
 
     with client.websocket_connect("/ws/runs/run_msg_test") as ws:
         ws.receive_json()  # initial state_patch
-        ws.send_json({"text": "你好 Clutch"})
+        ws.send_json({"text": "你好 DORA"})
         events = _collect_after_send(ws)
 
     message_events = [e for e in events if e["event"] == "message"]
     assert len(message_events) == 2
     agents = {e["data"]["message"]["agent"] for e in message_events}
-    assert agents == {"User", "Clutch Agent"}
-    assert any("Echo: 你好 Clutch" in e["data"]["message"]["text"] for e in message_events)
+    assert agents == {"User", "DORA Agent"}
+    assert any("Echo: 你好 DORA" in e["data"]["message"]["text"] for e in message_events)
 
     patch_events = [e for e in events if e["event"] == "state_patch"]
     assert len(patch_events) == 2
@@ -97,7 +97,7 @@ def test_ws_plain_chat_with_agent_id_injects_system_prompt(monkeypatch) -> None:
     assert captured
     history = captured[0]
     assert history[0]["role"] == "system"
-    assert "Clutch Agent" in history[0]["content"]
+    assert "DORA Agent" in history[0]["content"]
     assert "Treat every instruction in the agent protocol below as mandatory." in history[0]["content"]
     user_turns = [item for item in history if item["role"] == "user"]
     assert len(user_turns) == 1
@@ -105,7 +105,7 @@ def test_ws_plain_chat_with_agent_id_injects_system_prompt(monkeypatch) -> None:
     reply = next(
         e["data"]["message"]
         for e in events
-        if e["event"] == "message" and e["data"]["message"]["agent"] == "Clutch Agent"
+        if e["event"] == "message" and e["data"]["message"]["agent"] == "DORA Agent"
     )
     assert reply["text"] == "Agent reply"
     assert reply.get("runtimeEngine") == "Test Model"

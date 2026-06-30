@@ -92,7 +92,7 @@ def load_snapshot(run_id: str) -> SessionSnapshot | None:
 
 def format_handoff_prefix(snapshot: SessionSnapshot) -> str:
     """Inject into a new Claude turn when resuming after snapshot."""
-    parts = ["[Clutch session context]"]
+    parts = ["[DORA session context]"]
     if snapshot.task_summary:
         parts.append(f"Task summary: {snapshot.task_summary}")
     if snapshot.open_todos:
@@ -104,7 +104,11 @@ def format_handoff_prefix(snapshot: SessionSnapshot) -> str:
 
 def snapshot_max_age_days() -> int:
     """0 disables pruning. Default 30 days."""
-    raw = os.environ.get("CLUTCH_SHELL_SNAPSHOT_MAX_AGE_DAYS", "30").strip()
+    raw = (
+        os.environ.get("DORA_SHELL_SNAPSHOT_MAX_AGE_DAYS")
+        or os.environ.get("CLUTCH_SHELL_SNAPSHOT_MAX_AGE_DAYS")
+        or "30"
+    ).strip()
     try:
         return max(0, int(raw))
     except ValueError:

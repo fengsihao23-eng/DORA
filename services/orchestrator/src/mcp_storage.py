@@ -13,12 +13,13 @@ from urllib.parse import urlparse
 
 from src.preferences_storage import tr
 
-MCP_ENV = "CLUTCH_MCP_DIR"
+MCP_ENV = "DORA_MCP_DIR"
+LEGACY_MCP_ENV = "CLUTCH_MCP_DIR"
 VALID_TRANSPORTS = frozenset({"stdio", "sse"})
 
 
 def mcp_dir() -> Path:
-    override = os.environ.get(MCP_ENV)
+    override = os.environ.get(MCP_ENV) or os.environ.get(LEGACY_MCP_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

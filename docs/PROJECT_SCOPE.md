@@ -1,4 +1,4 @@
-# Clutch — 项目定位与边界（Goals / Non-Goals）
+# DORA — 项目定位与边界（Goals / Non-Goals）
 
 > **Normative policy only** — goals and boundaries, not implementation details. How it works: [`ARCHITECTURE.md`](./ARCHITECTURE.md). What users get: [`PRODUCT_INTRO.md`](./PRODUCT_INTRO.md).
 
@@ -6,7 +6,7 @@
 
 ## 1. 一句话定位
 
-**Clutch** 是面向开发者与技术运营人员的 **本地 AI 多 Agent 编排与监督桌面应用**：用户在可视化画布上定义 SOP 工作流，系统在用户机器上调度 CLI / MCP / GUI 工具执行，并在 Chat、Terminal、Diff 等面板中提供可观测性与人工审批。
+**DORA** 是面向开发者与技术运营人员的 **本地 AI 多 Agent 编排与监督桌面应用**：用户在可视化画布上定义 SOP 工作流，系统在用户机器上调度 CLI / MCP / GUI 工具执行，并在 Chat、Terminal、Diff 等面板中提供可观测性与人工审批。
 
 **增量价值**：不是替代 Claude Code / Cursor 的代码生成能力，而是在其之上加一层 **可持久化、可观测、可编辑的流程控制层**。
 
@@ -36,8 +36,8 @@
 | **云托管 / SaaS 控制台** | 违背本地优先；用户自备 LLM Key 与 CLI |
 | **浏览器版 / 纯 Web App** | 无法可靠调度本地 CLI、PTY、GUI 应用（Cursor） |
 | **多租户团队协作** | 非实时协作 IDE；无共享工作区、无权限 RBAC 后台 |
-| **云同步会话 / 跨设备状态** | 会话与 `ClutchState` 存本地；自行备份 `Application Support/clutch` |
-| **替代 Claude Code / Cursor** | Clutch **调度与监督**它们，不重新实现底层模型与编辑能力 |
+| **云同步会话 / 跨设备状态** | 会话与 `ClutchState` 存本地；自行备份 `Application Support/dora` |
+| **替代 Claude Code / Cursor** | DORA **调度与监督**它们，不重新实现底层模型与编辑能力 |
 | **保证 100% 无人值守自动完成** | Agent 可能失败、需人工审批；产品目标是 **监督** 而非黑盒自治 |
 | **内置遥测 / 产品分析** | 无自有上报；见 [`OPEN_SOURCE_RELEASE.md`](./OPEN_SOURCE_RELEASE.md) §6 |
 | **官方插件市场 / 应用商店** | 扩展通过 Workflow、MCP、配置完成；无中心化市场 |
@@ -64,7 +64,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│  Clutch（编排 + 监督 + 工作流 UI）                        │
+│  DORA（编排 + 监督 + 工作流 UI）                        │
 │       │ 调度                    │ 监督                    │
 │       ▼                         ▼                         │
 │  Claude Code / agy / Aider     Terminal / Diff / Chat    │

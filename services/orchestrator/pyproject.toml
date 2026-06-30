@@ -1,7 +1,7 @@
 [project]
-name = "clutch-orchestrator"
+name = "dora-orchestrator"
 version = "1.0.0"
-description = "Clutch Python sidecar — FastAPI + LangGraph orchestration service"
+description = "DORA Python sidecar — FastAPI + LangGraph orchestration service"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115.0",

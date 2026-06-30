@@ -3,16 +3,22 @@
 from __future__ import annotations
 
 import os
-import pty
-import select
 import subprocess
 import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
+if os.name == "nt":
+    pty = None
+    select = None
+else:
+    import pty
+    import select
+
 from src.claude_hybrid_output_parser import extract_cli_issue_message, extract_codex_assistant_output, extract_tty_cli_output
 from src.preferences_storage import tr
+from src.subprocess_utils import normalize_command_executable
 
 
 @dataclass(frozen=True)
@@ -36,9 +42,9 @@ def _timeout_error(command: list[str], timeout: float) -> CliAdapterError:
     return CliAdapterError(
         tr(
             f"`{binary}` timed out after {timeout:g}s. "
-            "Try a simpler prompt, or set CLUTCH_CLAUDE_CLI_TIMEOUT (seconds).",
+            "Try a simpler prompt, or set DORA_CLAUDE_CLI_TIMEOUT (seconds).",
             f"`{binary}` 在 {timeout:g} 秒后超时。"
-            "可尝试更简短的指令，或设置环境变量 CLUTCH_CLAUDE_CLI_TIMEOUT（秒）。",
+            "可尝试更简短的指令，或设置环境变量 DORA_CLAUDE_CLI_TIMEOUT（秒）。",
         )
     )
 
@@ -158,6 +164,10 @@ def run_cli_pty(
     if not command:
         raise CliAdapterError(tr("CLI command cannot be empty", "CLI 命令不能为空"))
 
+    command = normalize_command_executable(command)
+    if pty is None or select is None:
+        return run_cli(command, cwd=cwd, timeout=timeout, on_line=on_line)
+
     master_fd, slave_fd = pty.openpty()
     try:
         proc = subprocess.Popen(
@@ -228,6 +238,7 @@ def run_cli(
 ) -> CliResult:
     if not command:
         raise CliAdapterError(tr("CLI command cannot be empty", "CLI 命令不能为空"))
+    command = normalize_command_executable(command)
     try:
         if on_line is not None:
             result = _run_cli_streaming(command, cwd=cwd, timeout=timeout, on_line=on_line)

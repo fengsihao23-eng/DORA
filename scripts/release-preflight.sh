@@ -32,8 +32,8 @@ else
 fi
 
 # INV-R2: machine-local runtime trees must not be in git
-if git ls-files | grep -qiE 'application support|/clutch_dev/'; then
-  err "INV-R2 Application Support / clutch_dev path in tracked files"
+if git ls-files | grep -qiE 'application support|/dora_dev/'; then
+  err "INV-R2 Application Support / dora_dev path in tracked files"
 else
   ok "INV-R2 no Application Support paths in git"
 fi
@@ -71,7 +71,7 @@ fi
 ok "INV-R4 workflow_assets consistent with workflows/ (or empty before build)"
 
 # INV-R5: CHANGELOG must document the release version before tagging
-tag="${CLUTCH_RELEASE_TAG:-${GITHUB_REF_NAME:-}}"
+tag="${DORA_RELEASE_TAG:-${CLUTCH_RELEASE_TAG:-${GITHUB_REF_NAME:-}}}"
 if [[ -z "$tag" && -n "${1:-}" ]]; then
   tag="$1"
 fi
@@ -86,7 +86,7 @@ if [[ -n "$tag" ]]; then
     ok "INV-R5 CHANGELOG.md documents version ${version}"
   fi
 else
-  ok "INV-R5 skipped (set CLUTCH_RELEASE_TAG or pass version as arg to enforce)"
+  ok "INV-R5 skipped (set DORA_RELEASE_TAG or pass version as arg to enforce)"
 fi
 
 if [[ $errors -gt 0 ]]; then

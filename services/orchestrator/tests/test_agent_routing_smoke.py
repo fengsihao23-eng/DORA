@@ -70,7 +70,7 @@ def test_history_includes_prior_agent_replies() -> None:
         [
             {"agent": "User", "text": "上海今天天气怎么样"},
             {
-                "agent": "Clutch Agent",
+                "agent": "DORA Agent",
                 "text": "",
                 "id": "msg-assistant-1",
                 "outputEvents": [
@@ -134,7 +134,7 @@ def test_shell_cmd_codex_uses_exec_positional_prompt() -> None:
         binary="codex",
         prompt="你好",
         marker="__DONE__",
-        system_prompt="You are Codex, the active agent in the user's Clutch workspace.",
+        system_prompt="You are Codex, the active agent in the user's DORA workspace.",
         conversation_mode=config["conversation_mode"],
         extra_args=config["extra_args"],
         prepend_system_prompt=config["prepend_system_prompt"],

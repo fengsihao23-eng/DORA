@@ -137,14 +137,14 @@ export const ModelsManager: React.FC<ModelsManagerProps> = ({
       setProviders({});
       if (err instanceof ModelsConfigError) {
         if (err.kind === 'unauthorized') {
-          setError(t('Sidecar session expired — quit Clutch (Cmd+Q) and reopen the app.'));
+          setError(t('Sidecar session expired — quit DORA (Cmd+Q) and reopen the app.'));
         } else if (err.kind === 'server') {
-          setError(t('Sidecar backend error — quit Clutch (Cmd+Q) and reopen the app.'));
+          setError(t('Sidecar backend error — quit DORA (Cmd+Q) and reopen the app.'));
         } else {
-          setError(t('Cannot reach Clutch sidecar — start the backend on port 8124 (dev) or reopen the packaged app.'));
+          setError(t('Cannot reach DORA sidecar — start the backend on port 8124 (dev) or reopen the packaged app.'));
         }
       } else {
-        setError(t('Cannot reach Clutch sidecar — start the backend on port 8124 (dev) or reopen the packaged app.'));
+        setError(t('Cannot reach DORA sidecar — start the backend on port 8124 (dev) or reopen the packaged app.'));
       }
       return [];
     } finally {
@@ -356,7 +356,7 @@ export const ModelsManager: React.FC<ModelsManagerProps> = ({
           <header className="text-left space-y-1 min-w-0">
             <h2 className="text-base font-bold text-on-surface tracking-tight font-sans">{t('AI Workspace Models')}</h2>
             <p className="text-xs text-on-surface-variant leading-relaxed">
-              {t('Choose which model Clutch uses for chat and workflows.')}
+              {t('Choose which model DORA uses for chat and workflows.')}
             </p>
           </header>
           <div className="flex flex-shrink-0 gap-2">
@@ -501,7 +501,7 @@ export const ModelsManager: React.FC<ModelsManagerProps> = ({
                 {editingProviderId ? t('Update API key') : t('Add API key')}
               </h3>
               <p className="text-[11px] text-on-surface-variant mt-0.5">
-                {t('Saved in Clutch and used for built-in models of this provider.')}
+                {t('Saved in DORA and used for built-in models of this provider.')}
               </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

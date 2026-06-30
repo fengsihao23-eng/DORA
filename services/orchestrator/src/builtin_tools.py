@@ -1,4 +1,4 @@
-"""Built-in Clutch tools (virtual MCP server, no subprocess)."""
+"""Built-in DORA tools (virtual MCP server, no subprocess)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def resolve_clutch_tools_server() -> dict[str, Any] | None:
         return None
     return {
         "id": CLUTCH_TOOLS_SERVER_ID,
-        "name": "Clutch Builtin Tools",
+        "name": "DORA Builtin Tools",
         "type": "builtin",
         "transport": "virtual",
         "enabled": True,

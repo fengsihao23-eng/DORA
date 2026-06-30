@@ -12,6 +12,7 @@ ORCH_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 if ORCH_ROOT not in sys.path:
     sys.path.insert(0, ORCH_ROOT)
 
+os.environ["DORA_RUNTIME_MODE"] = "hybrid"
 os.environ["CLUTCH_RUNTIME_MODE"] = "hybrid"
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -31,7 +32,7 @@ AGENT = {
 WORKSPACE = {
     "id": "ws_hybrid_verify",
     "name": "penpot",
-    "workspace_path": "/tmp/clutch-hybrid-verify",
+    "workspace_path": "/tmp/dora-hybrid-verify",
 }
 
 
@@ -41,11 +42,11 @@ def fake_hybrid(**_kwargs: object) -> EngineResult:
         output="天蝎女很深情。",
         logs=["[HYBRID] ok"],
         cli_session_id="sess-verify-1",
-        raw_output="CLUTCH_P='hi'; claude -p ...",
+        raw_output="DORA_P='hi'; claude -p ...",
         output_events=[
-            {"type": "shell_echo", "visible": False, "content": 'claude -p "$CLUTCH_P"'},
+            {"type": "shell_echo", "visible": False, "content": 'claude -p "$DORA_P"'},
             {"type": "system_prompt", "visible": False, "content": "You are Claude test Session"},
-            {"type": "boundary_marker", "visible": False, "content": "__CLUTCH_DONE_x__"},
+            {"type": "boundary_marker", "visible": False, "content": "__DORA_DONE_x__"},
             {"type": "assistant", "visible": True, "content": "天蝎女很深情。"},
         ],
     )
