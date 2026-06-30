@@ -5,7 +5,7 @@
   "identifier": "com.dora.app",
   "build": {
     "beforeDevCommand": "",
-    "devUrl": "http://localhost:3000",
+    "devUrl": "http://localhost:3130",
     "beforeBuildCommand": {
       "script": "pnpm build && bash ../../scripts/build-sidecar.sh",
       "cwd": ".."
@@ -33,7 +33,7 @@
       },
       "devCsp": {
         "default-src": "'self' tauri: asset:",
-        "connect-src": "'self' ipc: http://ipc.localhost ws://ipc.localhost tauri: http://localhost:3000 ws://localhost:3000 http://127.0.0.1:3000 ws://127.0.0.1:3000 https://connectivitycheck.gstatic.com",
+        "connect-src": "'self' ipc: http://ipc.localhost ws://ipc.localhost tauri: http://localhost:3130 ws://localhost:3130 http://127.0.0.1:3130 ws://127.0.0.1:3130 http://localhost:8124 ws://localhost:8124 http://127.0.0.1:8124 ws://127.0.0.1:8124 https://connectivitycheck.gstatic.com",
         "img-src": "'self' asset: http://asset.localhost tauri: blob: data: https://api.dicebear.com https://lh3.googleusercontent.com https://*.googleusercontent.com https://storage.googleapis.com https://apihub.agnes-ai.com https://*.agnes-ai.com https://*.agnes-ai.space https://oaidalleapiprodscus.blob.core.windows.net",
         "style-src": "'self' 'unsafe-inline' tauri: asset:",
         "script-src": "'self' 'unsafe-eval' tauri: asset:",

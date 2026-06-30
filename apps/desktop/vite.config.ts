@@ -19,7 +19,7 @@ export default defineConfig(({ command }) => {
       },
     },
     server: {
-      port: 3000,
+      port: 3130,
       strictPort: true,
       host: '0.0.0.0',
       proxy: {

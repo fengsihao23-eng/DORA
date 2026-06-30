@@ -6,7 +6,8 @@ import { spawn } from "node:child_process";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const desktopDir = join(repoRoot, "apps", "desktop");
-const viteUrl = "http://127.0.0.1:3000/";
+const vitePort = 3130;
+const viteUrl = `http://127.0.0.1:${vitePort}/`;
 const viteLog = join(repoRoot, ".dora-vite-dev.log");
 const vitePidFile = join(repoRoot, ".dora-vite.pid");
 const isWindows = process.platform === "win32";
@@ -29,7 +30,11 @@ function sleep(ms) {
 async function viteReady() {
   try {
     const response = await fetch(viteUrl, { signal: AbortSignal.timeout(2000) });
-    return response.status >= 200 && response.status < 500;
+    if (response.status < 200 || response.status >= 500) {
+      return false;
+    }
+    const body = await response.text();
+    return body.includes("<title>DORA");
   } catch {
     return false;
   }
@@ -58,7 +63,7 @@ async function startVite() {
 
 async function ensureVite() {
   if (await viteReady()) {
-    console.log(`[tauri-dev] Reusing existing Vite on :3000`);
+    console.log(`[tauri-dev] Reusing existing DORA Vite on :${vitePort}`);
     return null;
   }
 
@@ -69,14 +74,14 @@ async function ensureVite() {
       return child;
     }
     if (child.exitCode !== null) {
-      console.error("[tauri-dev] Vite exited before :3000 became ready. Log:");
+      console.error(`[tauri-dev] Vite exited before :${vitePort} became ready. Log:`);
       console.error(tailLog());
       process.exit(child.exitCode || 1);
     }
     await sleep(250);
   }
 
-  console.error("[tauri-dev] Timed out waiting for Vite on :3000. Log:");
+  console.error(`[tauri-dev] Timed out waiting for DORA Vite on :${vitePort}. Log:`);
   console.error(tailLog());
   child.kill();
   process.exit(1);
