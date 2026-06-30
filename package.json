@@ -9,7 +9,7 @@
     "lint": "pnpm -r lint",
     "clean": "pnpm --filter @dora/desktop clean",
     "test": "pnpm --filter @dora/desktop test",
-    "tauri:dev": "bash scripts/tauri-dev.sh",
+    "tauri:dev": "node scripts/tauri-dev.mjs",
     "prepare": "husky"
   },
   "engines": {

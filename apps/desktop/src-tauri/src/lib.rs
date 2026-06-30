@@ -6,6 +6,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use tauri::Manager;
+#[cfg(not(debug_assertions))]
 use tauri_plugin_shell::ShellExt;
 
 #[cfg(debug_assertions)]
@@ -152,10 +153,8 @@ fn spawn_dev_sidecar(token: &str) -> Result<std::process::Child, String> {
         ));
     }
 
-    let mut cmd = Command::new("uv");
+    let mut cmd = dev_sidecar_command(&dir);
     cmd.args([
-        "run",
-        "uvicorn",
         "src.main:app",
         "--host",
         "127.0.0.1",
@@ -179,6 +178,24 @@ fn spawn_dev_sidecar(token: &str) -> Result<std::process::Child, String> {
 
     cmd.spawn()
         .map_err(|e| format!("无法启动 Sidecar（请确认已安装 uv）：{e}"))
+}
+
+#[cfg(debug_assertions)]
+fn dev_sidecar_command(dir: &PathBuf) -> Command {
+    let python = if cfg!(windows) {
+        dir.join(".venv").join("Scripts").join("python.exe")
+    } else {
+        dir.join(".venv").join("bin").join("python")
+    };
+    if python.is_file() {
+        let mut cmd = Command::new(python);
+        cmd.args(["-m", "uvicorn"]);
+        return cmd;
+    }
+
+    let mut cmd = Command::new("uv");
+    cmd.args(["run", "uvicorn"]);
+    cmd
 }
 
 fn wait_for_sidecar_port(port: u16, timeout: Duration) -> Result<(), String> {
