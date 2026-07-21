@@ -1,4 +1,4 @@
-import type { ChatMessage as SharedChatMessage } from '@clutch/shared-types';
+import type { ChatMessage as SharedChatMessage } from '@dora/shared-types';
 
 export type {
   AgentRole,
@@ -16,7 +16,7 @@ export type {
   WebSocketEvent,
   WorkflowDef,
   WorkflowStep,
-} from '@clutch/shared-types';
+} from '@dora/shared-types';
 
 export interface Deliverable {
   name: string;
@@ -57,8 +57,7 @@ export interface RepositoryFolder {
 }
 
 /** Chat message with optional user-authored flag for UI. */
-export interface ChatMessage extends Omit<SharedChatMessage, 'agent'> {
-  agent: SharedChatMessage['agent'] | 'User';
+export interface ChatMessage extends SharedChatMessage {
   isUser?: boolean;
 }
 

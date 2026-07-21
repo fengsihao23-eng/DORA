@@ -47,7 +47,7 @@ check_sidecar_port() {
 }
 
 # INV-003: mock orchestration setTimeout in App.tsx (tasks.md M0-03)
-# Prototype phase: warn. Post-M0: set CLUTCH_STRICT_MOCK=1 in CI to enforce.
+# Prototype phase: warn. Post-M0: set DORA_STRICT_MOCK=1 in CI to enforce.
 check_mock_orchestration() {
   local app="apps/desktop/src/App.tsx"
   if [[ ! -f "$app" ]]; then
@@ -55,10 +55,10 @@ check_mock_orchestration() {
     return
   fi
   if grep -q 'setTimeout' "$app"; then
-    if [[ "${CLUTCH_STRICT_MOCK:-}" == "1" ]]; then
+    if [[ "${DORA_STRICT_MOCK:-${CLUTCH_STRICT_MOCK:-}}" == "1" ]]; then
       err "INV-003 setTimeout in App.tsx — mock orchestration banned post-M0"
     else
-      warn "INV-003 setTimeout in App.tsx (expected until M0-03; set CLUTCH_STRICT_MOCK=1 after)"
+      warn "INV-003 setTimeout in App.tsx (expected until M0-03; set DORA_STRICT_MOCK=1 after)"
     fi
     return
   fi

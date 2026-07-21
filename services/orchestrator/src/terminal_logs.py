@@ -3,14 +3,21 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 TAG_WORKFLOW = "WORKFLOW"
 TAG_CHECK = "CHECK"
 TAG_HUMAN = "HUMAN"
 
-_CHINA_TZ = ZoneInfo("Asia/Shanghai")
+def _china_timezone():
+    try:
+        return ZoneInfo("Asia/Shanghai")
+    except ZoneInfoNotFoundError:
+        return timezone(timedelta(hours=8), name="CST")
+
+
+_CHINA_TZ = _china_timezone()
 _STAMPED_RE = re.compile(r"^\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} CST\] ")
 
 

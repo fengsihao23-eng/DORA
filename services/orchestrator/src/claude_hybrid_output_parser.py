@@ -205,7 +205,7 @@ def _is_noise_line(line: str) -> bool:
     if "runtime model" in lowered and "protocol" in lowered:
         return True
     if clean.startswith("You are ") and (
-        "Clutch workspace" in clean or "active agent" in clean
+        "DORA workspace" in clean or "Clutch workspace" in clean or "active agent" in clean
     ):
         return True
     if lowered.startswith("workspace root:"):
@@ -216,7 +216,7 @@ def _is_noise_line(line: str) -> bool:
         return True
     if lowered.startswith("open todos:"):
         return True
-    if clean.startswith("[Clutch session context]"):
+    if clean.startswith("[DORA session context]") or clean.startswith("[Clutch session context]"):
         return True
     if clean in ("{", "}", "},", "[", "]"):
         return False

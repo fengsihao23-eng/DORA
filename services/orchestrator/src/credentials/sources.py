@@ -15,9 +15,9 @@ from src.llm.router import LLMProviderRouter, ProviderId, ModelSpec
 SOURCE_LABELS: dict[str, str] = {
     "claude_code_settings": "Claude Code CLI (~/.claude/settings.json)",
     "cc_switch_settings": "CC Switch database (~/.cc-switch/cc-switch.db)",
-    "clutch_keychain": "macOS Keychain (Clutch)",
-    "clutch_models_config": "Clutch app storage (models.json)",
-    "clutch_env": "CLUTCH_* environment variable",
+    "clutch_keychain": "macOS Keychain (DORA)",
+    "clutch_models_config": "DORA app storage (models.json)",
+    "clutch_env": "DORA_* environment variable",
     "anthropic_env": "ANTHROPIC_API_KEY environment variable",
     "anthropic_auth_token_env": "ANTHROPIC_AUTH_TOKEN environment variable",
     "ollama_local": "Local Ollama (no API key required)",
@@ -92,12 +92,14 @@ def resolve_provider_credential_source(
             }
         return {"configured": False, "source": None, "source_label": None}
 
-    env_name = f"CLUTCH_{provider_id.upper()}_API_KEY"
-    if os.environ.get(env_name):
+    env_name = f"DORA_{provider_id.upper()}_API_KEY"
+    legacy_env_name = f"CLUTCH_{provider_id.upper()}_API_KEY"
+    configured_env_name = env_name if os.environ.get(env_name) else legacy_env_name
+    if os.environ.get(env_name) or os.environ.get(legacy_env_name):
         return {
             "configured": True,
             "source": "clutch_env",
-            "source_label": f"{SOURCE_LABELS['clutch_env']} ({env_name})",
+            "source_label": f"{SOURCE_LABELS['clutch_env']} ({configured_env_name})",
         }
 
     if router.get_api_key(provider_id):
@@ -144,7 +146,7 @@ def model_source_summary(cred: dict[str, Any], *, is_cc_switch: bool) -> str:
     source = cred.get("source")
     summaries = {
         "clutch_keychain": "API key saved in Keychain",
-        "clutch_models_config": "API key saved in Clutch",
+        "clutch_models_config": "API key saved in DORA",
         "clutch_env": "Environment variable",
         "cc_switch_settings": "CC Switch",
         "claude_code_settings": "Claude Code",
@@ -156,14 +158,14 @@ def model_source_summary(cred: dict[str, Any], *, is_cc_switch: bool) -> str:
 
 
 def resolve_model_credential_hint(router: LLMProviderRouter, spec: ModelSpec) -> str | None:
-    """Explain likely credential mismatch when a key works elsewhere but not in Clutch."""
+    """Explain likely credential mismatch when a key works elsewhere but not in DORA."""
     from src.image_router import is_image_model
 
     cred = resolve_provider_credential_source(router, spec.provider_id)
     hints: list[str] = []
     if cred["source"] == "clutch_models_config" and cc_switch_has_key_for_provider(spec.provider_id):
         hints.append(
-            "A Clutch-saved key overrides CC Switch — remove it to use CC Switch instead."
+            "A DORA-saved key overrides CC Switch — remove it to use CC Switch instead."
         )
     if spec.base_url:
         host = urlparse(spec.base_url).netloc

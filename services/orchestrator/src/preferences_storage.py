@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-PREFERENCES_ENV = "CLUTCH_PREFERENCES_DIR"
+PREFERENCES_ENV = "DORA_PREFERENCES_DIR"
+LEGACY_PREFERENCES_ENV = "CLUTCH_PREFERENCES_DIR"
 DEFAULT_THEME_ID = "pristine-light"
 DEFAULT_LANGUAGE = "en"
 ALLOWED_THEME_IDS = frozenset({"pristine-light", "nordic-frost", "amber-warm"})
@@ -24,7 +25,7 @@ DEFAULT_PERMISSION_MODE = "ask"
 
 
 def preferences_dir() -> Path:
-    override = os.environ.get(PREFERENCES_ENV)
+    override = os.environ.get(PREFERENCES_ENV) or os.environ.get(LEGACY_PREFERENCES_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

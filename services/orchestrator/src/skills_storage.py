@@ -8,11 +8,12 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SKILLS_ENV = "CLUTCH_SKILLS_DIR"
+SKILLS_ENV = "DORA_SKILLS_DIR"
+LEGACY_SKILLS_ENV = "CLUTCH_SKILLS_DIR"
 
 
 def skills_dir() -> Path:
-    override = os.environ.get(SKILLS_ENV)
+    override = os.environ.get(SKILLS_ENV) or os.environ.get(LEGACY_SKILLS_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

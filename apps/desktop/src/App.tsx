@@ -26,6 +26,7 @@ import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
 import { DevOnboardingToolsEmptyPreview } from './components/onboarding/DevOnboardingToolsEmptyPreview';
 import { fetchOnboardingState } from './services/onboardingApi';
 import { clutchStore, createSessionRunId, submitChatMessage, useClutchState, setUserChatAvatar, clearWorkflowForSession } from './services/clutchState';
+import { formatInlineMarkdown } from './services/safeMarkdown';
 import { fetchSessions, createSession, startWorkflowRun, fetchRunState, deleteSession, type SessionRecord } from './services/runApi';
 import { fetchShellSnapshots } from './services/shellSnapshotApi';
 import { listWorkflowItems, loadWorkflowById } from './services/workflowApi';
@@ -74,7 +75,7 @@ function MainLayout() {
     if (isTauri()) {
       getVersion()
         .then((v) => setAppVersion(v))
-        .catch((err) => console.warn('[Clutch] Failed to fetch app version:', err));
+        .catch((err) => console.warn('[DORA] Failed to fetch app version:', err));
     }
   }, []);
 
@@ -426,7 +427,7 @@ function MainLayout() {
       setSessions(runs);
       setShellSnapshotRunIds(new Set(snapshots.map((snap) => snap.run_id)));
     } catch (error: unknown) {
-      console.warn('[Clutch] sessions unavailable:', error);
+      console.warn('[DORA] sessions unavailable:', error);
     }
   };
 
@@ -542,7 +543,7 @@ function MainLayout() {
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Workspace authorize failed';
       setWorkspacePickError(message);
-      console.error('[Clutch] workspace authorize failed:', error);
+      console.error('[DORA] workspace authorize failed:', error);
     }
   };
 
@@ -554,7 +555,7 @@ function MainLayout() {
       await refreshWorkspaceFiles();
       await refreshWorkspaceGit();
     } catch (error) {
-      console.error('[Clutch] workspace switch failed:', error);
+      console.error('[DORA] workspace switch failed:', error);
     }
   };
 
@@ -572,7 +573,7 @@ function MainLayout() {
           const group = await createRepositoryGroup(name.trim());
           setRepositoryGroups((current) => [...current, group]);
         } catch (error) {
-          console.error('[Clutch] create repository group failed:', error);
+          console.error('[DORA] create repository group failed:', error);
         }
       }
     });
@@ -585,7 +586,7 @@ function MainLayout() {
         current.map((group) => (group.id === groupId ? updated : group)),
       );
     } catch (error) {
-      console.error('[Clutch] update repository group failed:', error);
+      console.error('[DORA] update repository group failed:', error);
     }
   };
 
@@ -602,7 +603,7 @@ function MainLayout() {
           const listed = await fetchRepositoryGroups();
           setRepositoryGroups(listed.groups);
         } catch (error) {
-          console.error('[Clutch] delete repository group failed:', error);
+          console.error('[DORA] delete repository group failed:', error);
         }
       }
     });
@@ -627,7 +628,7 @@ function MainLayout() {
             current.map((g) => (g.id === groupId ? updated : g))
           );
         } catch (error) {
-          console.error('[Clutch] rename repository group failed:', error);
+          console.error('[DORA] rename repository group failed:', error);
         }
       }
     });
@@ -667,7 +668,7 @@ function MainLayout() {
       const listed = await fetchRepositoryGroups();
       setRepositoryGroups(listed.groups);
     } catch (error) {
-      console.error('[Clutch] move workspace to group failed:', error);
+      console.error('[DORA] move workspace to group failed:', error);
       const listed = await fetchRepositoryGroups();
       setRepositoryGroups(listed.groups);
     }
@@ -678,7 +679,7 @@ function MainLayout() {
       const content = await fetchWorkspaceFile(path);
       setPreviewFile({ name: path, content });
     } catch (error) {
-      console.error('[Clutch] read file failed:', error);
+      console.error('[DORA] read file failed:', error);
     }
   };
 
@@ -777,7 +778,7 @@ function MainLayout() {
         await saveModelsConfig({ active_model_id: modelId });
         await syncModelsConfig();
       } catch (error) {
-        console.error('[Clutch] model switch failed:', error);
+        console.error('[DORA] model switch failed:', error);
         setWorkspacePickError(
           error instanceof Error ? error.message : t('Failed to switch model.'),
         );
@@ -820,7 +821,7 @@ function MainLayout() {
       hydratedState = state;
       clutchStore.setPendingHydrate(state);
     } catch (error) {
-      console.warn('[Clutch] session state hydrate failed:', error);
+      console.warn('[DORA] session state hydrate failed:', error);
     }
     setSessionRunId(session.run_id);
 
@@ -891,7 +892,7 @@ function MainLayout() {
 
           await refreshSessions();
         } catch (error) {
-          console.error('[Clutch] remove workspace failed:', error);
+          console.error('[DORA] remove workspace failed:', error);
         }
       }
     });
@@ -928,7 +929,7 @@ function MainLayout() {
             }
           }
         } catch (error) {
-          console.error('[Clutch] delete session failed:', error);
+          console.error('[DORA] delete session failed:', error);
         }
       }
     });
@@ -1010,7 +1011,7 @@ function MainLayout() {
           ...clutchStore.getSnapshot(),
           status: 'failed',
         });
-        console.error('[Clutch] workflow start failed:', error);
+        console.error('[DORA] workflow start failed:', error);
       }
       return;
     }
@@ -1147,10 +1148,11 @@ function MainLayout() {
                         return <h3 key={i} className="text-xs font-bold text-neutral-800 mt-4 mb-1.5">{line.replace('### ', '')}</h3>;
                       }
                       if (line.startsWith('- ')) {
-                        let htmlContent = line.replace('- ', '');
-                        htmlContent = htmlContent.replace(/\*\*(.*?)\*\*/g, '<strong class="text-neutral-900 font-semibold">$1</strong>');
-                        htmlContent = htmlContent.replace(/`([^`]+)`/g, '<code class="bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/60 mx-0.5">$1</code>');
-                        htmlContent = htmlContent.replace(/\[\[(.*?)\]\]/g, '<span class="text-[#897FDB] font-medium hover:underline cursor-pointer">[[ $1 ]]</span>');
+                        const htmlContent = formatInlineMarkdown(line.replace('- ', ''), {
+                          strongClass: 'text-neutral-900 font-semibold',
+                          codeClass: 'bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/60 mx-0.5',
+                          wikiLinkClass: 'text-[#897FDB] font-medium hover:underline cursor-pointer',
+                        });
                         
                         return (
                           <div key={i} className="flex items-start gap-2 pl-1 my-1.5 text-neutral-600">
@@ -1160,7 +1162,10 @@ function MainLayout() {
                         );
                       }
                       
-                      const pContent = line.replace(/\*\*(.*?)\*\*/g, '<strong class="text-neutral-900 font-semibold">$1</strong>').replace(/`([^`]+)`/g, '<code class="bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/60 mx-0.5">$1</code>');
+                      const pContent = formatInlineMarkdown(line, {
+                        strongClass: 'text-neutral-900 font-semibold',
+                        codeClass: 'bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/60 mx-0.5',
+                      });
                       return <p key={i} className={line.trim() ? "my-2 text-neutral-600" : "h-1"} dangerouslySetInnerHTML={{ __html: pContent }} />;
                     })}
                   </div>
@@ -1531,7 +1536,7 @@ function MainLayout() {
         </div>
 
         <div className="font-semibold text-on-surface-variant/70 italic mr-2 select-text">
-          Clutch v{appVersion}
+          DORA v{appVersion}
         </div>
       {promptModal && (
         <PromptModal

@@ -20,6 +20,7 @@ import { useLanguage } from './LanguageContext';
 import { fetchToolsStatus, type AiToolStatus } from '../services/toolsApi';
 import { sidecarHttpUrl, sidecarFetch } from '../services/sidecarUrl';
 import { resolveBrandLogoSrc } from '../services/brandLogos';
+import { formatInlineMarkdown } from '../services/safeMarkdown';
 import { UnderDevelopmentNotice } from './ui/UnderDevelopmentNotice';
 
 export function AgentLogo({
@@ -67,7 +68,7 @@ export function AgentLogo({
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  
+
   // Deterministic gradients
   const gradients = [
     { from: '#4F46E5', to: '#06B6D4' }, // Indigo to Cyan
@@ -78,17 +79,17 @@ export function AgentLogo({
     { from: '#2563EB', to: '#8B5CF6' }  // Blue to Purple
   ];
   const grad = gradients[Math.abs(hash) % gradients.length];
-  
+
   // Select first letters
   const cleaned = name.replace(/[^a-zA-Z]/g, '');
   const initial = cleaned.slice(0, 2).toUpperCase() || name.slice(0, 1).toUpperCase();
-  
+
   // Patterns based on descriptor triggers
   const isOrchestrator = name.toLowerCase().includes('orchestra') || description.toLowerCase().includes('parse') || description.toLowerCase().includes('dispatch');
   const isBuilder = name.toLowerCase().includes('build') || name.toLowerCase().includes('code') || description.toLowerCase().includes('write') || description.toLowerCase().includes('generat');
   const isAuditor = name.toLowerCase().includes('audit') || description.toLowerCase().includes('pixel') || description.toLowerCase().includes('quality');
   const isEvaluator = name.toLowerCase().includes('eval') || name.toLowerCase().includes('qa') || description.toLowerCase().includes('validat');
-  
+
   return (
     <div className={`${className} rounded-full flex items-center justify-center text-white relative overflow-hidden shadow-inner flex-shrink-0 select-none border border-neutral-200/20`} style={{ background: `linear-gradient(135deg, ${grad.from}, ${grad.to})` }}>
       {/* Background Graphic Lines representing systemic pipelines */}
@@ -124,7 +125,7 @@ export function AgentLogo({
           <circle cx="20" cy="20" r="8" fill="none" stroke="white" strokeWidth="0.8" />
         )}
       </svg>
-      
+
       {/* Initials Text */}
       <span className="font-mono text-[10px] font-extrabold tracking-wider z-10 drop-shadow-md">
         {initial}
@@ -151,11 +152,11 @@ export function AgentManager({
 
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const [isPreviewDeliverable, setIsPreviewDeliverable] = useState<Deliverable | null>(null);
-  
+
   // Modal state
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalMode, setModalMode] = useState<'create' | 'edit'>('create');
-  
+
   // Form fields
   const [editingId, setEditingId] = useState<string>('');
   const [name, setName] = useState('');
@@ -174,7 +175,7 @@ export function AgentManager({
   const [eligibleTools, setEligibleTools] = useState<AiToolStatus[]>([]);
   const [agentType, setAgentType] = useState<AgentTypeId>(CLUTCH_AGENT_TYPE);
   const [modelId, setModelId] = useState('');
-  const [clutchModels, setClutchModels] = useState<Array<{ id: string; name: string; modelKind: string }>>([]);
+  const [doraModels, setDoraModels] = useState<Array<{ id: string; name: string; modelKind: string }>>([]);
   const [ollamaModels, setOllamaModels] = useState<string[]>([]);
   const [ollamaModel, setOllamaModel] = useState('');
   const [ollamaError, setOllamaError] = useState<{
@@ -252,7 +253,7 @@ export function AgentManager({
     void fetchModelsConfig()
       .then((config) => {
         const mapped = mapModelConfigToUi(config);
-        setClutchModels(
+        setDoraModels(
           mapped.models.map((model) => ({
             id: model.id,
             name: model.name,
@@ -260,7 +261,7 @@ export function AgentManager({
           })),
         );
       })
-      .catch(() => setClutchModels([]));
+      .catch(() => setDoraModels([]));
   }, []);
 
   useEffect(() => {
@@ -268,7 +269,7 @@ export function AgentManager({
     void fetchModelsConfig()
       .then((config) => {
         const mapped = mapModelConfigToUi(config);
-        setClutchModels(
+        setDoraModels(
           mapped.models.map((model) => ({
             id: model.id,
             name: model.name,
@@ -276,7 +277,7 @@ export function AgentManager({
           })),
         );
       })
-      .catch(() => setClutchModels([]));
+      .catch(() => setDoraModels([]));
   }, [isModalOpen, agentType]);
 
   useEffect(() => {
@@ -362,7 +363,7 @@ export function AgentManager({
     void saveAgents(normalized)
       .then(() => fetchAgents().then((list) => setAgents(list)))
       .catch((error) => {
-        console.error('[Clutch] agents save failed:', error);
+        console.error('[DORA] agents save failed:', error);
       });
   };
 
@@ -545,14 +546,12 @@ export function AgentManager({
         );
       }
       if (line.startsWith('- ')) {
-        let content = line.substring(2);
-        // Quick bold handling: **item**
-        content = content.replace(/\*\*(.*?)\*\*/g, '<strong class="text-neutral-950 font-semibold">$1</strong>');
-        // Backticks code formatting
-        content = content.replace(/`([^`]+)`/g, '<code class="bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/50 mx-0.5">$1</code>');
-        // Double brackets handling
-        content = content.replace(/\[\[(.*?)\]\]/g, '<span class="text-[#897FDB] font-medium">[[ $1 ]]</span>');
-        
+        const content = formatInlineMarkdown(line.substring(2), {
+          strongClass: 'text-neutral-950 font-semibold',
+          codeClass: 'bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/50 mx-0.5',
+          wikiLinkClass: 'text-[#897FDB] font-medium',
+        });
+
         return (
           <div key={i} className="flex items-start gap-2 pl-1 my-1.5 text-neutral-600 text-[12.5px]">
             <span className="w-1 h-1.5 mt-2 rounded bg-neutral-400 flex-shrink-0" />
@@ -578,10 +577,11 @@ export function AgentManager({
         );
       }
 
-      const pContent = line
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-neutral-950 font-semibold">$1</strong>')
-        .replace(/`([^`]+)`/g, '<code class="bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/50 mx-0.5">$1</code>');
-      
+      const pContent = formatInlineMarkdown(line, {
+        strongClass: 'text-neutral-950 font-semibold',
+        codeClass: 'bg-neutral-100 text-neutral-900 px-1 py-0.5 rounded font-mono text-[11px] border border-neutral-200/50 mx-0.5',
+      });
+
       return (
         <p key={i} className={line.trim() ? "my-2 text-neutral-600 text-[12.5px] leading-relaxed" : "h-1"} dangerouslySetInnerHTML={{ __html: pContent }} />
       );
@@ -589,8 +589,8 @@ export function AgentManager({
   };
 
   return (
-    <div 
-      style={isModalStyle ? undefined : { paddingLeft: `${(selectedSidebarWidth || 0) + 32}px`, paddingTop: '76px' }} 
+    <div
+      style={isModalStyle ? undefined : { paddingLeft: `${(selectedSidebarWidth || 0) + 32}px`, paddingTop: '76px' }}
       className={`flex-1 flex flex-col overflow-hidden animate-fade-in relative transition-all duration-300 ${isModalStyle ? 'h-full' : 'h-screen bg-neutral-50'}`}
     >
       {selectedAgent ? (
@@ -599,7 +599,7 @@ export function AgentManager({
           {/* Breadcrumbs Action Header */}
           <div className={`h-14 border-b border-neutral-200 pl-6 flex items-center justify-between bg-white flex-shrink-0 ${isModalStyle ? 'pr-12' : 'pr-6'}`}>
             <div className="flex items-center gap-3">
-              <button 
+              <button
                 onClick={() => setSelectedAgent(null)}
                 className="flex items-center justify-center p-1.5 hover:bg-neutral-100 rounded-lg text-neutral-500 hover:text-neutral-900 transition-colors"
                 title={t('Back to List')}
@@ -686,7 +686,7 @@ export function AgentManager({
                       <div className="flex items-center gap-1.5 mt-1 bg-neutral-100 border border-neutral-200 rounded-lg p-1.5">
                         <LegacyIcon name="layers" className="text-[13px] text-neutral-700" />
                         <span className="text-[10.5px] font-mono font-bold text-neutral-900">
-                          {clutchModels.find((m) => m.id === selectedAgent.modelId)?.name || selectedAgent.modelId}
+                          {doraModels.find((m) => m.id === selectedAgent.modelId)?.name || selectedAgent.modelId}
                         </span>
                       </div>
                     </div>
@@ -750,7 +750,7 @@ export function AgentManager({
                       );
                     })
                   ) : (
-                    <p className="text-[10px] text-neutral-400/80 italic">No MCP Hub servers bound. Clutch Agent uses MCP only when servers are linked here.</p>
+                    <p className="text-[10px] text-neutral-400/80 italic">No MCP Hub servers bound. DORA Agent uses MCP only when servers are linked here.</p>
                   )}
                 </div>
               </div>
@@ -799,7 +799,7 @@ export function AgentManager({
                 {t('Display the operational directive frameworks and output manifests loaded in the execution sandbox.')}
               </p>
             </div>
-            
+
             <button
               onClick={handleOpenCreate}
               className={`${BTN_SECONDARY} gap-1.5`}
@@ -906,7 +906,7 @@ export function AgentManager({
                       </div>
                     )}
                   </div>
-                  
+
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={(e) => {
@@ -949,7 +949,7 @@ export function AgentManager({
       {isModalOpen && (
         <div className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs flex items-center justify-center z-50 animate-fade-in p-4 select-none">
           <div className="bg-white rounded-xl shadow-lg border border-neutral-200 max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-            
+
             {/* Modal Header */}
             <div className="h-14 border-b border-neutral-100 px-5 flex items-center justify-between flex-shrink-0 bg-neutral-50/50">
               <h3 className="text-[12.5px] font-extrabold text-neutral-900 font-mono tracking-tight uppercase flex items-center gap-2">
@@ -975,7 +975,7 @@ export function AgentManager({
                   <span className="text-[9.5px] font-extrabold text-neutral-800 bg-neutral-100 border border-neutral-200 px-1.5 py-0.2 rounded font-mono tracking-wider uppercase">{t('Module 1')}</span>
                   <span className="text-[10.5px] font-extrabold text-[#111111] font-mono tracking-wide uppercase">{t('Identity & Driving Engine')}</span>
                 </div>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pb-1">
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-neutral-500 tracking-wider uppercase font-mono block">{t('Agent Name')}</label>
@@ -987,17 +987,17 @@ export function AgentManager({
                       className="w-full px-3 py-1.5 text-xs border border-neutral-200 focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/20 bg-white rounded-lg font-mono"
                     />
                   </div>
-                  
+
                   <div className="space-y-1">
                     <label className="text-[10px] font-bold text-neutral-500 tracking-wider uppercase font-mono block">{t('Agent Type')}</label>
                     {modalMode === 'edit' && editingId === BUILTIN_AGENT_ID ? (
                       <div>
                         <div className="flex items-center gap-1.5 px-3 py-1.5 border border-neutral-200 bg-neutral-100 rounded-lg">
                           <LegacyIcon name="bolt" className="text-[14px] text-neutral-700" />
-                          <span className="text-xs font-mono font-bold text-neutral-900">Clutch</span>
+                          <span className="text-xs font-mono font-bold text-neutral-900">DORA</span>
                         </div>
                         <p className="text-[9.5px] text-neutral-400 mt-1.5 leading-relaxed">
-                          {t('Built-in agent uses Clutch models. Pick a default model below or switch at runtime in chat.')}
+                          {t('Built-in agent uses DORA models. Pick a default model below or switch at runtime in chat.')}
                         </p>
                       </div>
                     ) : (
@@ -1026,7 +1026,7 @@ export function AgentManager({
                     <label className="text-[10px] font-bold text-neutral-500 tracking-wider uppercase font-mono block">
                       {t('Model')}
                     </label>
-                    {clutchModels.length === 0 ? (
+                    {doraModels.length === 0 ? (
                       <p className="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
                         {t('No models configured yet. Add API keys or image models under Settings → Models first.')}
                       </p>
@@ -1037,7 +1037,7 @@ export function AgentManager({
                         className="w-full px-3 py-1.5 text-xs border border-neutral-200 focus:outline-none focus:border-neutral-900 focus:ring-1 focus:ring-neutral-900/20 bg-white rounded-lg font-mono text-neutral-800"
                       >
                         <option value="">{t('Use global default model')}</option>
-                        {clutchModels.map((model) => (
+                        {doraModels.map((model) => (
                           <option key={model.id} value={model.id}>
                             {model.name}
                             {model.modelKind === 'image' ? ' (image)' : ''}
@@ -1046,7 +1046,7 @@ export function AgentManager({
                       </select>
                     )}
                     <p className="text-[9.5px] text-neutral-400 leading-relaxed">
-                      {t('Clutch agents run on Sidecar models (chat or image). Leave empty to follow the global model in chat.')}
+                      {t('DORA agents run on Sidecar models (chat or image). Leave empty to follow the global model in chat.')}
                     </p>
                   </div>
                 )}
@@ -1124,7 +1124,7 @@ export function AgentManager({
                   <span className="text-[9.5px] font-extrabold text-neutral-800 bg-neutral-100 border border-neutral-200 px-1.5 py-0.2 rounded font-mono tracking-wider uppercase">{t('Module 2')}</span>
                   <span className="text-[10.5px] font-extrabold text-[#111111] font-mono tracking-wide uppercase">{t('System Persona & Soul')}</span>
                 </div>
-                
+
                 <div className="space-y-1.5">
                   <label className="text-[10px] font-bold text-neutral-500 tracking-wider uppercase font-mono block">{t('System Prompt / Directive Summary')}</label>
                   <textarea
@@ -1288,7 +1288,7 @@ export function AgentManager({
                 {agentType === 'clutch' ? (
                   <>
                     <p className="text-[10px] text-neutral-400 leading-normal">
-                      {t('Bind MCP servers from Settings → MCP Hub. Used when this agent runs on Clutch models.')}
+                      {t('Bind MCP servers from Settings → MCP Hub. Used when this agent runs on DORA models.')}
                     </p>
                     <div className="flex flex-col gap-1.5 border border-neutral-200 bg-white p-3 rounded-xl max-h-62 overflow-y-auto">
                       {mcpServers.length === 0 ? (
@@ -1344,7 +1344,7 @@ export function AgentManager({
                   </>
                 ) : (
                   <p className="text-[10px] text-neutral-500 leading-relaxed">
-                    {t('Claude Code (Local CLI) agents use Skills and MCP installed in your local Claude Code environment — not Clutch MCP Hub bindings.')}
+                    {t('Claude Code (Local CLI) agents use Skills and MCP installed in your local Claude Code environment — not DORA MCP Hub bindings.')}
                   </p>
                 )}
               </div>
@@ -1436,7 +1436,7 @@ export function AgentManager({
       {isPreviewDeliverable && (
         <div className="fixed inset-0 bg-neutral-900/40 backdrop-blur-xs flex items-center justify-center z-50 animate-fade-in p-4 select-none">
           <div className="bg-white rounded-xl shadow-lg border border-neutral-200 max-w-2xl w-full max-h-[80vh] flex flex-col overflow-hidden">
-            
+
             {/* Modal Header */}
             <div className="h-14 border-b border-neutral-100 px-5 flex items-center justify-between flex-shrink-0 bg-neutral-50/50">
               <div className="flex items-center gap-2">

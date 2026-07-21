@@ -85,7 +85,8 @@ CLI_CANDIDATES: list[dict[str, str]] = [
 CLIENT_CANDIDATES: list[dict[str, str]] = []
 
 
-TOOLS_ENV = "CLUTCH_TOOLS_CONFIG"
+TOOLS_ENV = "DORA_TOOLS_CONFIG"
+LEGACY_TOOLS_ENV = "CLUTCH_TOOLS_CONFIG"
 
 _CLI_EXTRA_BIN_DIRS: tuple[Path, ...] = (
     Path.home() / ".local" / "bin",
@@ -107,7 +108,7 @@ def _extra_cli_search_dirs() -> list[Path]:
 
 
 def config_path() -> Path:
-    override = os.environ.get(TOOLS_ENV)
+    override = os.environ.get(TOOLS_ENV) or os.environ.get(LEGACY_TOOLS_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

@@ -1,4 +1,4 @@
-# Clutch — 系统架构文档
+# DORA — 系统架构文档
 
 > **This document describes HOW the system works.**  
 > Feature descriptions for users belong in [`PRODUCT_INTRO.md`](./PRODUCT_INTRO.md).  
@@ -16,7 +16,7 @@
 
 ## 1. 文档目的
 
-本文档描述 **Clutch** 桌面产品的系统架构与运行时行为，面向产品负责人、开发者（含 AI Agent）与维护者。
+本文档描述 **DORA** 桌面产品的系统架构与运行时行为，面向产品负责人、开发者（含 AI Agent）与维护者。
 
 **核心事实（避免与早期原型混淆）：**
 
@@ -30,7 +30,7 @@
 
 ### 2.1 产品定位
 
-Clutch 是面向开发者与技术运营人员的 **本地 AI 多 Agent 编排与监督控制台**。用户通过可视化界面定义 SOP 工作流，由系统调度本地 CLI、MCP 服务及 GUI 工具，并在 Chat、Terminal、Diff、Flow 等面板中监督执行，在关键节点进行人工干预。
+DORA 是面向开发者与技术运营人员的 **本地 AI 多 Agent 编排与监督控制台**。用户通过可视化界面定义 SOP 工作流，由系统调度本地 CLI、MCP 服务及 GUI 工具，并在 Chat、Terminal、Diff、Flow 等面板中监督执行，在关键节点进行人工干预。
 
 除工作流模式外，支持 **单 Agent 直连聊天**（选定工作区 + Agent 后直接对话，不经过 Workflow 图）。
 
@@ -58,7 +58,7 @@ Clutch 是面向开发者与技术运营人员的 **本地 AI 多 Agent 编排�
 │                               │ HTTP + WebSocket (loopback)             │
 │  ┌────────────────────────────┴──────────────────────────────────────┐  │
 │  │  Tauri Commands（薄层）                                          │  │
-│  │  Sidecar 生命周期 │ CLUTCH_SIDECAR_TOKEN │ 系统路径 / 打开 IDE   │  │
+│  │  Sidecar 生命周期 │ DORA_SIDECAR_TOKEN │ 系统路径 / 打开 IDE   │  │
 │  └────────────────────────────┬──────────────────────────────────────┘  │
 └───────────────────────────────┼─────────────────────────────────────────┘
                                 │ spawn / supervise PyInstaller binary
@@ -108,7 +108,7 @@ Clutch 是面向开发者与技术运营人员的 **本地 AI 多 Agent 编排�
 ## 5. 仓库结构（当前）
 
 ```
-clutch/
+dora/
 ├── apps/desktop/              # Tauri + React（唯一前端源码根）
 │   ├── src/                   # 组件、clutchState store、API 客户端
 │   └── src-tauri/             # Sidecar 二进制嵌入、token 注入
@@ -138,7 +138,7 @@ clutch/
 | 来源 | 路径 | 说明 |
 |------|------|------|
 | **内置模板** | 仓库 `workflows/*.json` | 示例 SOP；随 DMG/源码分发，只读种子 |
-| **用户工作流** | `~/Library/Application Support/clutch/workflows/{id}.json` | UI 保存/导出；**同 id 覆盖模板** |
+| **用户工作流** | `~/Library/Application Support/dora/workflows/{id}.json` | UI 保存/导出；**同 id 覆盖模板** |
 
 加载入口：`workflow_storage.resolve_workflow(workflow_id)` — 用户目录优先，否则回退模板。
 
@@ -200,8 +200,8 @@ Workflow JSON
 
 | 项 | 说明 |
 |----|------|
-| 存储 | `Application Support/clutch/agents/agents.json` |
-| 内置 | `clutch-agent`（`Clutch Agent`）— 单聊默认 |
+| 存储 | `Application Support/dora/agents/agents.json` |
+| 内置 | `clutch-agent`（`DORA Agent`）— 单聊默认 |
 | 字段 | `markdownDoc`（系统提示）、`deliverables`、`mcpServerIds`、`skills`、`agentType` |
 | 引擎 | 由 `agentType` + `engine_router` 解析为 Claude CLI、agy、LLM Provider、Hybrid Shell 等 |
 
@@ -254,7 +254,7 @@ Settings UI：`AgentManager.tsx` · API：`/api/agents/*` · 后端：`agent_sto
 |------|------|
 | **LLM Provider** | `agentType` 为 clutch / 纯模型对话 |
 | **CLI Adapter** | `claude`、`agy`、`codex`、`aider` 等子进程 |
-| **Hybrid Shell** | `CLUTCH_RUNTIME_MODE=hybrid` — 长驻 PTY + `SHELL_EXEC`（见 `specs/core/hybrid-runtime-plan.md`） |
+| **Hybrid Shell** | `DORA_RUNTIME_MODE=hybrid` — 长驻 PTY + `SHELL_EXEC`（见 `specs/core/hybrid-runtime-plan.md`） |
 | **MCP** | Agent 绑定的 MCP Server 工具（ReAct 循环） |
 
 日志经 `run_log_forwarder` → WebSocket `log` / `message`；文件变更经 FS watcher → `file_changed`。
@@ -266,7 +266,7 @@ Settings UI：`AgentManager.tsx` · API：`/api/agents/*` · 后端：`agent_sto
 #### 连接
 
 - 地址：`ws://127.0.0.1:{port}/ws/runs/{run_id}?token=...`
-- 鉴权：Tauri 启动生成 `CLUTCH_SIDECAR_TOKEN`；HTTP `Authorization: Bearer`（OSR-08）
+- 鉴权：Tauri 启动生成 `DORA_SIDECAR_TOKEN`；HTTP `Authorization: Bearer`（OSR-08）
 - 开发端口 **8124**；打包 **8123**
 
 #### 信封
@@ -346,7 +346,7 @@ Settings UI：`AgentManager.tsx` · API：`/api/agents/*` · 后端：`agent_sto
 
 | 主题 | 策略 |
 |------|------|
-| API Key | macOS **Keychain**（`com.clutch.app`）；`models.json` 仅存模型元数据（OSR-13） |
+| API Key | macOS **Keychain**（`com.dora.app`）；`models.json` 仅存模型元数据（OSR-13） |
 | Sidecar | `127.0.0.1` + session token；`/health` 公开 |
 | 工作区 | 用户授权根目录；Adapter 路径校验（`workspace` 白名单） |
 | CLI | 部分适配器使用 `--dangerously-skip-permissions`（**D30**，见 README / SECURITY） |
@@ -364,7 +364,7 @@ Settings UI：`AgentManager.tsx` · API：`/api/agents/*` · 后端：`agent_sto
 cd services/orchestrator && uv run uvicorn src.main:app --reload --port 8124
 
 # 终端 2：Tauri（Hybrid 示例）
-export CLUTCH_RUNTIME_MODE=hybrid && pnpm tauri:dev
+export DORA_RUNTIME_MODE=hybrid && pnpm tauri:dev
 ```
 
 ### 10.2 发布
@@ -383,7 +383,7 @@ export CLUTCH_RUNTIME_MODE=hybrid && pnpm tauri:dev
 | 用户 Workflow 编辑 / 保存 / 覆盖模板 | ✅ |
 | 用户 Agent 配置 + 多引擎路由 | ✅ |
 | CLI + MCP + FS Watcher | ✅ |
-| Hybrid Runtime（PTY 会话） | ✅ 代码交付；`CLUTCH_RUNTIME_MODE=hybrid` |
+| Hybrid Runtime（PTY 会话） | ✅ 代码交付；`DORA_RUNTIME_MODE=hybrid` |
 | Tauri 打包 + Release CI | ✅ v1.0.0 |
 | Keychain 凭证 | ✅ OSR-13 |
 | Apple 签名 / 公证 | ⏭️ D31 豁免 |

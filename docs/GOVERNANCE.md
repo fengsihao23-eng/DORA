@@ -1,4 +1,4 @@
-# Clutch — 维护者治理
+# DORA — 维护者治理
 
 > **Normative policy only** — maintainer process, not feature lists. Product: [`PRODUCT_INTRO.md`](./PRODUCT_INTRO.md).
 

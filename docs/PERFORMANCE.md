@@ -1,4 +1,4 @@
-# Clutch — 性能基线
+# DORA — 性能基线
 
 > **Normative policy only** — performance targets, not caching implementation. Do not duplicate implementation detail from [`ARCHITECTURE.md`](./ARCHITECTURE.md).
 

@@ -11,11 +11,13 @@ export class WorkspacePickerError extends Error {
 export async function pickWorkspaceFolder(title = 'Select project folder'): Promise<string | null> {
   if (!isTauri()) {
     throw new WorkspacePickerError(
-      'Folder picker only works in the Clutch desktop app. Open Clutch from Applications, not the browser.',
+      'Folder picker only works in the DORA desktop app. Open DORA from Applications, not the browser.',
     );
   }
 
-  const e2eSandbox = await invoke<string | null>('clutch_e2e_sandbox');
+  const e2eSandbox = await invoke<string | null>('dora_e2e_sandbox').catch(() =>
+    invoke<string | null>('clutch_e2e_sandbox'),
+  );
   if (e2eSandbox) {
     return e2eSandbox;
   }

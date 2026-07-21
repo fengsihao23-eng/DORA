@@ -3,7 +3,7 @@ import type { AiToolStatus } from './toolsApi';
 
 export const CLUTCH_AGENT_TYPE = 'clutch' as const;
 
-/** Runtime agent type id (clutch or any registered CLI routing key from the sidecar). */
+/** Runtime agent type id (native DORA model or any registered CLI routing key from the sidecar). */
 export type AgentTypeId = string;
 
 export type AgentTypeOption = { id: AgentTypeId; label: string };
@@ -39,7 +39,7 @@ const AGENT_TYPE_DISPLAY_LABELS: Record<string, string> = {
 };
 
 const LEGACY_TYPE_LABELS: Record<string, string> = {
-  [CLUTCH_AGENT_TYPE]: 'Clutch',
+  [CLUTCH_AGENT_TYPE]: 'DORA',
   ...AGENT_TYPE_DISPLAY_LABELS,
 };
 
@@ -59,9 +59,9 @@ export function agentTypeFromTool(tool: AiToolStatus): string | null {
   return null;
 }
 
-/** Agent types available for new agents: Clutch + connected CLI tools (registered or pending configure). */
+/** Agent types available for new agents: DORA + connected CLI tools (registered or pending configure). */
 export function agentTypeOptionsFromTools(tools: AiToolStatus[]): AgentTypeOption[] {
-  const options: AgentTypeOption[] = [{ id: CLUTCH_AGENT_TYPE, label: 'Clutch' }];
+  const options: AgentTypeOption[] = [{ id: CLUTCH_AGENT_TYPE, label: 'DORA' }];
   const seen = new Set<string>([CLUTCH_AGENT_TYPE]);
 
   for (const tool of tools) {
@@ -100,7 +100,7 @@ export function isClutchAgentType(agent: Pick<Agent, 'agentType' | 'aiEngine' | 
 }
 
 export function agentTypeLabel(agentType: AgentTypeId, tools?: AiToolStatus[]): string {
-  if (agentType === CLUTCH_AGENT_TYPE) return 'Clutch';
+  if (agentType === CLUTCH_AGENT_TYPE) return 'DORA';
   if (AGENT_TYPE_DISPLAY_LABELS[agentType]) return AGENT_TYPE_DISPLAY_LABELS[agentType];
   const matched = tools?.find(
     (tool) => tool.agentType === agentType || tool.id === agentType,

@@ -56,15 +56,17 @@ fi
 base_url="${base_url%/}"
 url="${base_url}/api/runs/${run_id}/debug?logs_limit=20&audit_limit=50"
 
-if ! curl -sf "$url" -o /tmp/clutch-export-debug.json; then
+tmp_json="${TMPDIR:-/tmp}/dora-export-debug.json"
+
+if ! curl -sf "$url" -o "$tmp_json"; then
   echo "Failed to fetch $url (is Sidecar running?)" >&2
   exit 1
 fi
 
 if [[ -n "$out_path" ]]; then
   mkdir -p "$(dirname "$out_path")"
-  python3 -m json.tool /tmp/clutch-export-debug.json >"$out_path"
+  python3 -m json.tool "$tmp_json" >"$out_path"
   echo "Wrote $out_path"
 else
-  python3 -m json.tool /tmp/clutch-export-debug.json
+  python3 -m json.tool "$tmp_json"
 fi

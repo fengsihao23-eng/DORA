@@ -11,7 +11,7 @@ def is_frozen_release() -> bool:
 
 
 def _debug_opt_in() -> bool:
-    return os.environ.get("CLUTCH_DEBUG_API", "").strip() == "1"
+    return (os.environ.get("DORA_DEBUG_API") or os.environ.get("CLUTCH_DEBUG_API") or "").strip() == "1"
 
 
 def debug_api_enabled() -> bool:

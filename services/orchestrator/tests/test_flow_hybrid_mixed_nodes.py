@@ -1,4 +1,4 @@
-"""Flow integration: Claude CLI hybrid node then Clutch built-in agent node."""
+"""Flow integration: Claude CLI hybrid node then DORA built-in agent node."""
 
 from __future__ import annotations
 

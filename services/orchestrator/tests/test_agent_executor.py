@@ -75,7 +75,7 @@ def test_clutch_agent_injects_markdown_protocol(monkeypatch) -> None:
     class _CapturingRouter(_FakeRouter):
         def chat(self, history: list[dict[str, str]], model_id: str | None = None) -> str:
             captured.append(history)
-            return "Clutch reply"
+            return "DORA reply"
 
     monkeypatch.setattr("src.models_config.get_router", lambda: _CapturingRouter())
     monkeypatch.setattr("src.agent_mcp.resolve_agent_mcp_servers", lambda _agent: [])

@@ -27,7 +27,7 @@ const REQUIREMENT_LABELS: Record<EnvRequirementId, string> = {
 const ENV_HINTS: Record<EnvRequirementId, Record<EnvCheckTier, string>> = {
   macos: {
     ok: 'Your macOS version meets our recommendation.',
-    warn: 'Older macOS detected — you can still use Clutch, but it is less tested on this version.',
+    warn: 'Older macOS detected — you can still use DORA, but it is less tested on this version.',
     info: 'Could not verify macOS version (common on recent Macs). macOS 14+ is recommended.',
   },
   arch: {
@@ -46,9 +46,9 @@ const ENV_HINTS: Record<EnvRequirementId, Record<EnvCheckTier, string>> = {
     info: 'Network status unknown.',
   },
   gatekeeper: {
-    ok: 'Clutch is running — Gatekeeper step passed.',
+    ok: 'DORA is running — Gatekeeper step passed.',
     warn: '—',
-    info: 'Install from Clutch.app. If macOS blocks launch, see INSTALL.md.',
+    info: 'Install from DORA.app. If macOS blocks launch, see INSTALL.md.',
   },
 };
 
@@ -153,7 +153,7 @@ export function WelcomeStep({ onHealthyChange }: WelcomeStepProps) {
         C
       </div>
       <div>
-        <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">{t('Welcome to Clutch')}</h1>
+        <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">{t('Welcome to DORA')}</h1>
         <p className="mt-2 text-sm text-neutral-500 max-w-md mx-auto leading-relaxed">
           {t('Local AI multi-agent orchestration for developers — supervise workflows, not black boxes.')}
         </p>
@@ -187,7 +187,7 @@ export function WelcomeStep({ onHealthyChange }: WelcomeStepProps) {
         {checking ? (
           <p className="text-xs text-neutral-500 flex items-center gap-2">
             <Loader2 className="h-4 w-4 animate-spin" />
-            {t('Waiting for Clutch sidecar…')}
+            {t('Waiting for DORA sidecar…')}
           </p>
         ) : healthy ? (
           <p className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">

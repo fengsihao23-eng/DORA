@@ -1,4 +1,4 @@
-"""Unified load/save for Clutch-managed provider API keys (Keychain or legacy file)."""
+"""Unified load/save for DORA-managed provider API keys (Keychain or legacy file)."""
 
 from __future__ import annotations
 

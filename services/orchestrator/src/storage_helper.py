@@ -4,17 +4,17 @@ from pathlib import Path
 
 
 def get_storage_dir() -> Path:
-    """Returns the base storage directory for Clutch, isolating DEV vs PROD.
+    """Returns the base storage directory for DORA, isolating DEV vs PROD.
 
-    - DEV/TEST (uvicorn / ``pnpm tauri dev``): ``clutch_dev``
-    - PROD (PyInstaller sidecar in DMG): ``clutch``
-    - Override: ``CLUTCH_STORAGE_DIR`` (absolute path)
+    - DEV/TEST (uvicorn / ``pnpm tauri dev``): ``dora_dev``
+    - PROD (PyInstaller sidecar in DMG): ``dora``
+    - Override: ``DORA_STORAGE_DIR`` (absolute path), then legacy ``CLUTCH_STORAGE_DIR``
     """
-    override = os.environ.get("CLUTCH_STORAGE_DIR")
+    override = os.environ.get("DORA_STORAGE_DIR") or os.environ.get("CLUTCH_STORAGE_DIR")
     if override:
         return Path(override).expanduser().resolve()
 
-    sub_dir = "clutch" if getattr(sys, "frozen", False) else "clutch_dev"
+    sub_dir = "dora" if getattr(sys, "frozen", False) else "dora_dev"
 
     if sys.platform == "darwin":
         return Path.home() / "Library" / "Application Support" / sub_dir

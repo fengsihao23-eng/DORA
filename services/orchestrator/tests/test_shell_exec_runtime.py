@@ -211,7 +211,7 @@ def test_hybrid_pty_shell_command_risky_detects_flow_scriptwriter_payload() -> N
     )
     task = f"承接上游结构化数据，撰写具有强画面感的故事文本。\n\n{step1_json}"
     system_prompt = (
-        "You are 2-Scriptwriter, the active agent in the user's Clutch workspace.\n"
+        "You are 2-Scriptwriter, the active agent in the user's DORA workspace.\n"
         "Treat every instruction in the agent protocol below as mandatory.\n\n"
         "你是一位金牌编剧。\n\n"
         "必须且只能输出合法的 JSON 格式。\n"

@@ -24,7 +24,7 @@ _ROUTE_C_ROUND1 = (
 _SYSTEM_PROMPT_LEAK = (
     "CLUTCH_P='你是谁'; /Users/fancy/.nvm/versions/node/v24.16.0/bin/claude -p \"$CLUTCH_P\" "
     "--session-id sess-abc --append-system-prompt 'You are Claude test Session, the active agent "
-    "in the user\\'s Clutch workspace. Runtime model: Gemini 2.0 Flash.' "
+    "in the user\\'s DORA workspace. Runtime model: Gemini 2.0 Flash.' "
     "--dangerously-skip-permissions; echo __CLUTCH_DONE_8df63c6__\r\n"
     "我是 Claude test Session，你的 Claude Code 助手。\r\n"
     "\x1b(B\x0f\x1b[>4m\x1b[\r\n"
@@ -157,7 +157,7 @@ def test_parse_filters_history_echo_and_wait_prompt() -> None:
     raw = (
         "CLUTCH_P='hi'; claude -p \"$CLUTCH_P\" --dangerously-skip-permissions; "
         "echo __CLUTCH_DONE_echo__\n"
-        "Assistant: 你好！我是 Clutch Agent，由 Sapiens AI 开发。\n"
+        "Assistant: 你好！我是 DORA Agent，由 Sapiens AI 开发。\n"
         "你好！有什么我可以帮你的吗？\n"
         "你好！有什么我可以帮你的吗？\n"
         "It's been 20 second(s) since the last assistant message, with the user via their main channel.\n"
@@ -167,7 +167,7 @@ def test_parse_filters_history_echo_and_wait_prompt() -> None:
     )
     out = ClaudeHybridOutputParser().parse(raw, marker="__CLUTCH_DONE_echo__")
     assert out == "你好！有什么我可以帮你的吗？"
-    assert "Clutch Agent" not in out
+    assert "DORA Agent" not in out
     assert "main channel" not in out
 
 
@@ -175,7 +175,7 @@ def test_parse_filters_snapshot_handoff_lines() -> None:
     raw = (
         "CLUTCH_P='hi'; claude -p \"$CLUTCH_P\" --dangerously-skip-permissions; "
         "echo __CLUTCH_DONE_h__\n"
-        "[Clutch session context]\n"
+        "[DORA session context]\n"
         "Task summary: 你好\n"
         "Working directory: /Users/fancy/hyperframes\n"
         "我是 Agnes，没有年龄的概念。\n"

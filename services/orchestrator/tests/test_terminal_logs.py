@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
-from zoneinfo import ZoneInfo
 
 from src.terminal_logs import TAG_CHECK, TAG_WORKFLOW, agent_line, china_chat_time, stamp_log_line, tagged
 
@@ -32,7 +31,7 @@ def test_stamp_log_line_adds_china_time() -> None:
 
 
 def test_china_chat_time_uses_shanghai_timezone() -> None:
-    fixed = datetime(2026, 6, 26, 17, 13, 9, tzinfo=ZoneInfo("Asia/Shanghai"))
+    fixed = datetime(2026, 6, 26, 17, 13, 9, tzinfo=timezone(timedelta(hours=8), name="CST"))
     with patch("src.terminal_logs.datetime") as mock_dt:
         mock_dt.now.return_value = fixed
         assert china_chat_time() == "17:13"

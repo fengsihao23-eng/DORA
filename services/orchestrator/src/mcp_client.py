@@ -4,10 +4,15 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import select
 import shlex
 import subprocess
+import threading
+import time
 from typing import Any
+
+from src.subprocess_utils import normalize_command_executable
 
 
 class McpClient:
@@ -16,10 +21,12 @@ class McpClient:
         self.endpoint = endpoint
         self.env = env
         self.proc: subprocess.Popen | None = None
+        self._stdout_queue: queue.Queue[str] | None = None
+        self._reader_thread: threading.Thread | None = None
         self._next_id = 1
 
     def start(self) -> bool:
-        args = shlex.split(self.endpoint)
+        args = normalize_command_executable(shlex.split(self.endpoint, posix=os.name != "nt"))
         env_vars = os.environ.copy()
         env_vars["NPM_CONFIG_UPDATE_NOTIFIER"] = "false"
         env_vars["NPM_CONFIG_AUDIT"] = "false"
@@ -37,6 +44,8 @@ class McpClient:
                 text=True,
                 bufsize=1,
             )
+            if os.name == "nt":
+                self._start_stdout_reader()
             # Handshake
             self.call(
                 "initialize",
@@ -53,8 +62,19 @@ class McpClient:
             self.close()
             return False
 
+    def _start_stdout_reader(self) -> None:
+        self._stdout_queue = queue.Queue()
+
+        def read_stdout() -> None:
+            if not self.proc or not self.proc.stdout:
+                return
+            for line in self.proc.stdout:
+                self._stdout_queue.put(line)
+
+        self._reader_thread = threading.Thread(target=read_stdout, name=f"mcp-stdout-{self.name}", daemon=True)
+        self._reader_thread.start()
+
     def _read_response(self, req_id: int, timeout: float = 5.0) -> dict[str, Any]:
-        import time
         deadline = time.time() + timeout
         while True:
             if not self.proc or not self.proc.stdout:
@@ -62,10 +82,18 @@ class McpClient:
             remaining = deadline - time.time()
             if remaining <= 0:
                 raise TimeoutError("Timeout waiting for MCP response")
-            r, _, _ = select.select([self.proc.stdout], [], [], remaining)
-            if not r:
-                raise TimeoutError("Timeout waiting for MCP response")
-            line = self.proc.stdout.readline()
+            if os.name == "nt":
+                if self._stdout_queue is None:
+                    raise RuntimeError("MCP stdout reader not started")
+                try:
+                    line = self._stdout_queue.get(timeout=remaining)
+                except queue.Empty as exc:
+                    raise TimeoutError("Timeout waiting for MCP response") from exc
+            else:
+                r, _, _ = select.select([self.proc.stdout], [], [], remaining)
+                if not r:
+                    raise TimeoutError("Timeout waiting for MCP response")
+                line = self.proc.stdout.readline()
             if not line:
                 raise RuntimeError("EOF reached")
             try:

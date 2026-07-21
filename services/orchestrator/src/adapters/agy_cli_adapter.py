@@ -7,7 +7,7 @@ from collections.abc import Callable
 
 from src.adapters.cli_adapter import run_cli_pty
 
-_DEFAULT_CHAT_TIMEOUT_SEC = float(os.environ.get("CLUTCH_AGY_CLI_TIMEOUT", "600"))
+_DEFAULT_CHAT_TIMEOUT_SEC = float(os.environ.get("DORA_AGY_CLI_TIMEOUT") or os.environ.get("CLUTCH_AGY_CLI_TIMEOUT") or "600")
 
 
 def _stream_cli_line(on_log: Callable[[str], None], stream: str, line: str) -> None:

@@ -10,6 +10,14 @@ export const SIDECAR_BASE = import.meta.env.DEV ? '' : `http://localhost:${SIDEC
 
 let cachedSidecarToken: string | null | undefined;
 
+async function readNativeSidecarToken(): Promise<string> {
+  try {
+    return await invoke<string>('dora_sidecar_token');
+  } catch {
+    return await invoke<string>('clutch_sidecar_token');
+  }
+}
+
 async function resolveSidecarToken(force = false): Promise<string | null> {
   if (!isTauri()) {
     return null;
@@ -18,7 +26,7 @@ async function resolveSidecarToken(force = false): Promise<string | null> {
     return cachedSidecarToken;
   }
   try {
-    const token = (await invoke<string>('clutch_sidecar_token')).trim();
+    const token = (await readNativeSidecarToken()).trim();
     cachedSidecarToken = token || null;
     return cachedSidecarToken;
   } catch {

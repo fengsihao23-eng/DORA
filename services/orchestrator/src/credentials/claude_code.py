@@ -30,6 +30,7 @@ def read_claude_code_env() -> dict[str, str]:
 def resolve_anthropic_api_key() -> tuple[str | None, str]:
     """Return API key and source label. Never log the key itself."""
     for env_name, source in (
+        ("DORA_ANTHROPIC_API_KEY", "clutch_env"),
         ("CLUTCH_ANTHROPIC_API_KEY", "clutch_env"),
         ("ANTHROPIC_API_KEY", "anthropic_env"),
         ("ANTHROPIC_AUTH_TOKEN", "anthropic_auth_token_env"),
@@ -117,7 +118,7 @@ def resolve_anthropic_transport(
 
 
 def bootstrap_claude_credentials(router: LLMProviderRouter) -> dict[str, Any]:
-    """Import Claude Code CLI credentials when Clutch has no explicit Anthropic key."""
+    """Import Claude Code CLI credentials when DORA has no explicit Anthropic key."""
     if router.get_api_key("anthropic"):
         return {"anthropic": {"configured": True, "source": "clutch_models_config"}}
 
@@ -167,7 +168,7 @@ def credential_status(router: LLMProviderRouter) -> dict[str, Any]:
         },
         "deepseek": {
             "configured": bool(router.get_api_key("deepseek")),
-            "source": "clutch_env" if os.environ.get("CLUTCH_DEEPSEEK_API_KEY") else None,
+            "source": "clutch_env" if os.environ.get("DORA_DEEPSEEK_API_KEY") or os.environ.get("CLUTCH_DEEPSEEK_API_KEY") else None,
         },
     }
 

@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import os
-import pty
-import select
 import shutil
 import signal
 import subprocess
@@ -16,6 +14,12 @@ from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
 
+if os.name == "nt":
+    pty = None
+    select = None
+else:
+    import pty
+    import select
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +50,8 @@ from src.claude_hybrid_output_parser import marker_completed_in_output, strip_an
 
 
 def _read_available_bytes(master_fd: int, *, wait_s: float) -> bytes:
+    if select is None:
+        raise ShellSessionError("Interactive shell sessions require a POSIX PTY")
     chunks: list[bytes] = []
     deadline = time.monotonic() + wait_s
     while time.monotonic() < deadline:
@@ -111,11 +117,13 @@ def _shell_quote_path(path: str) -> str:
 
 
 def _spawn_timeout_sec() -> float:
-    return float(os.environ.get("CLUTCH_SHELL_SPAWN_TIMEOUT", "30"))
+    return float(os.environ.get("DORA_SHELL_SPAWN_TIMEOUT") or os.environ.get("CLUTCH_SHELL_SPAWN_TIMEOUT") or "30")
 
 
 # pty.fork() inside a multi-threaded uvicorn process can hang; cap concurrent spawns.
-_spawn_gate = threading.Semaphore(max(1, int(os.environ.get("CLUTCH_SHELL_MAX_CONCURRENT_SPAWNS", "4"))))
+_spawn_gate = threading.Semaphore(
+    max(1, int(os.environ.get("DORA_SHELL_MAX_CONCURRENT_SPAWNS") or os.environ.get("CLUTCH_SHELL_MAX_CONCURRENT_SPAWNS") or "4"))
+)
 
 
 def write_minimal_snapshot(*, run_id: str, cwd: str, workspace_path: str | None = None) -> Path:
@@ -147,6 +155,8 @@ class ShellSession:
 
     def _spawn(self) -> None:
         """Start bash on a PTY via subprocess (safe under asyncio thread pools)."""
+        if pty is None:
+            raise ShellSessionError("Interactive shell sessions require a POSIX PTY")
         shell = shutil.which("bash") or "/bin/bash"
         workspace = Path(self.workspace_path)
         workspace.mkdir(parents=True, exist_ok=True)
@@ -252,21 +262,21 @@ class ShellSession:
         self.state = SessionState.TERMINATED
 
 
-_IDLE_SEC = float(os.environ.get("CLUTCH_SHELL_IDLE_SEC", "1800"))
-_MAX_SEC = float(os.environ.get("CLUTCH_SHELL_MAX_SEC", "21600"))
+_IDLE_SEC = float(os.environ.get("DORA_SHELL_IDLE_SEC") or os.environ.get("CLUTCH_SHELL_IDLE_SEC") or "1800")
+_MAX_SEC = float(os.environ.get("DORA_SHELL_MAX_SEC") or os.environ.get("CLUTCH_SHELL_MAX_SEC") or "21600")
 
 
 def _idle_threshold_sec() -> float:
-    return float(os.environ.get("CLUTCH_SHELL_IDLE_SEC", str(_IDLE_SEC)))
+    return float(os.environ.get("DORA_SHELL_IDLE_SEC") or os.environ.get("CLUTCH_SHELL_IDLE_SEC") or str(_IDLE_SEC))
 
 
 def _max_lifetime_sec() -> float:
-    return float(os.environ.get("CLUTCH_SHELL_MAX_SEC", str(_MAX_SEC)))
+    return float(os.environ.get("DORA_SHELL_MAX_SEC") or os.environ.get("CLUTCH_SHELL_MAX_SEC") or str(_MAX_SEC))
 
 
 def _max_sessions() -> int:
     """0 = unlimited; default 8 concurrent bash PTYs (one per run_id)."""
-    raw = os.environ.get("CLUTCH_SHELL_MAX_SESSIONS", "8").strip()
+    raw = (os.environ.get("DORA_SHELL_MAX_SESSIONS") or os.environ.get("CLUTCH_SHELL_MAX_SESSIONS") or "8").strip()
     try:
         return max(0, int(raw))
     except ValueError:
@@ -341,7 +351,7 @@ class ShellSessionManager:
                         f"ShellSession pool full ({limit}); all sessions busy"
                     )
 
-            if os.environ.get("CLUTCH_E2E_FAKE_SHELL") == "1":
+            if (os.environ.get("DORA_E2E_FAKE_SHELL") or os.environ.get("CLUTCH_E2E_FAKE_SHELL")) == "1":
                 session = ShellSession(
                     run_id=run_id,
                     workspace_path=workspace_path,

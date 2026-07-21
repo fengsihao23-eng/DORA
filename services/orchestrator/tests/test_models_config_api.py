@@ -194,7 +194,7 @@ def test_delete_provider_credential(models_config: Path) -> None:
     listed = client.get("/api/models/config").json()
     deepseek = next(m for m in listed["models"] if m["id"] == "deepseek-v4pro")
     assert deepseek["clutch_managed"] is True
-    assert deepseek.get("source_summary") == "API key saved in Clutch"
+    assert deepseek.get("source_summary") == "API key saved in DORA"
 
     removed = client.delete("/api/models/credentials/deepseek")
     assert removed.status_code == 200

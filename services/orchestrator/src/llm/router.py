@@ -10,7 +10,8 @@ ProviderId = Literal["deepseek", "openai", "anthropic", "google", "ollama", "cus
 ModelKind = Literal["chat", "image"]
 
 DEFAULT_MODEL_ID = "deepseek-v4pro"
-ENV_KEY_PREFIX = "CLUTCH_"
+ENV_KEY_PREFIX = "DORA_"
+LEGACY_ENV_KEY_PREFIX = "CLUTCH_"
 
 
 @dataclass(frozen=True)
@@ -103,6 +104,10 @@ def _env_key_for(provider_id: ProviderId) -> str:
     return f"{ENV_KEY_PREFIX}{provider_id.upper()}_API_KEY"
 
 
+def _legacy_env_key_for(provider_id: ProviderId) -> str:
+    return f"{LEGACY_ENV_KEY_PREFIX}{provider_id.upper()}_API_KEY"
+
+
 @dataclass
 class LLMProviderRouter:
     """Route LLM calls to the active model's provider; keys stored per provider."""
@@ -137,7 +142,7 @@ class LLMProviderRouter:
     def get_api_key(self, provider_id: ProviderId) -> str | None:
         if provider_id in self._api_keys:
             return self._api_keys[provider_id]
-        return os.environ.get(_env_key_for(provider_id))
+        return os.environ.get(_env_key_for(provider_id)) or os.environ.get(_legacy_env_key_for(provider_id))
 
     def resolve_for_model(self, model_id: str | None = None) -> tuple[ModelSpec, str | None]:
         spec = self._models[model_id or self._active_model_id]

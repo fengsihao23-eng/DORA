@@ -1,4 +1,4 @@
-# Clutch — 扩展性边界
+# DORA — 扩展性边界
 
 > **Normative policy only** — extension boundaries, not code paths. Implementation: [`ARCHITECTURE.md`](./ARCHITECTURE.md) · [`FILEMAP.md`](../memory/FILEMAP.md).
 
@@ -6,8 +6,8 @@
 
 ## 1. 设计原则
 
-1. **扩展优先走数据与协议**，而非 fork 核心运行时。  
-2. **官方扩展点** 有文档、有测试、有稳定性标签（见 [`STABILITY.md`](./STABILITY.md)）。  
+1. **扩展优先走数据与协议**，而非 fork 核心运行时。
+2. **官方扩展点** 有文档、有测试、有稳定性标签（见 [`STABILITY.md`](./STABILITY.md)）。
 3. **内部实现** 欢迎阅读学习，但不接受「替换整套状态机」类上游 PR。
 
 ---
@@ -31,7 +31,7 @@
 
 ```
 1. 新建 Workflow JSON（复制模板改节点）
-2. 接入 MCP Server（零 Clutch 代码）
+2. 接入 MCP Server（零 DORA 代码）
 3. 配置 Agent + 选择引擎/模型
 4. 贡献新的 CLI Adapter（需 pytest + 文档，见 CONTRIBUTING）
 5. Fork 并替换 Engine Router（上游不接受，见 §3）
@@ -52,11 +52,11 @@
 
 ### 通常 **不会合并** 的 PR 类型
 
-- 用另一套编排引擎替换 LangGraph  
-- 重写全局状态管理（Redux / 自研 store 替代 WS 投影）  
-- 在 core 中硬编码特定公司/项目的 Workflow  
-- 未经讨论的 **云服务**、**遥测**、**账号体系**  
-- 绕过工作区白名单的「全局文件访问」  
+- 用另一套编排引擎替换 LangGraph
+- 重写全局状态管理（Redux / 自研 store 替代 WS 投影）
+- 在 core 中硬编码特定公司/项目的 Workflow
+- 未经讨论的 **云服务**、**遥测**、**账号体系**
+- 绕过工作区白名单的「全局文件访问」
 
 详见 [`GOVERNANCE.md`](./GOVERNANCE.md) §4。
 
@@ -66,27 +66,27 @@
 
 ### 4.1 Workflow JSON
 
-- **Schema**：`workflows/workflow.schema.json`  
-- **校验**：`POST /api/workflows/validate`  
-- **编译**：Sidecar 启动时加载；用户工作流存 `Application Support/clutch/workflows/user/`  
+- **Schema**：`workflows/workflow.schema.json`
+- **校验**：`POST /api/workflows/validate`
+- **编译**：Sidecar 启动时加载；用户工作流存 `Application Support/dora/workflows/user/`
 
 扩展节点类型前，请先开 Issue 讨论 Schema 变更（属公共契约）。
 
 ### 4.2 MCP
 
-- Clutch 作为 MCP **客户端** 连接用户声明的服务器。  
-- 工作区文件系统 MCP 需先 **授权工作区**。  
+- DORA 作为 MCP **客户端** 连接用户声明的服务器。
+- 工作区文件系统 MCP 需先 **授权工作区**。
 - 风险工具受 `permission_mode` 与 `human_required` 门控（`mcp_react.py`）。
 
 ### 4.3 Model Provider
 
-- 通过 `LLMProviderRouter` 注册 Provider。  
+- 通过 `LLMProviderRouter` 注册 Provider。
 - 新 Provider 贡献需：环境变量或 Settings 文档、`http_complete` 路径、pytest。
 
 ### 4.4 CLI Adapter
 
-- 统一由 `engine_router.route_engine()` 分发。  
-- 新 CLI 需：adapter 模块、Hybrid 策略说明、可选 PTY 支持评估。  
+- 统一由 `engine_router.route_engine()` 分发。
+- 新 CLI 需：adapter 模块、Hybrid 策略说明、可选 PTY 支持评估。
 - **不是**「任意 shell 字符串」插件系统；受 Workspace 与权限模式约束。
 
 ---

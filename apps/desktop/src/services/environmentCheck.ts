@@ -66,7 +66,7 @@ export function tierForGatekeeper(inApp: boolean): EnvCheckTier {
 async function readNativeCpuArch(): Promise<string | null> {
   if (!isTauri()) return null;
   try {
-    const arch = await invoke<string>('clutch_cpu_arch');
+    const arch = await invoke<string>('dora_cpu_arch').catch(() => invoke<string>('clutch_cpu_arch'));
     return arch?.trim() || null;
   } catch {
     return null;

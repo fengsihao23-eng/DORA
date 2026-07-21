@@ -9,18 +9,19 @@ from typing import Any
 
 from src.agent_type import migrate_agent_record
 
-AGENTS_ENV = "CLUTCH_AGENTS_DIR"
+AGENTS_ENV = "DORA_AGENTS_DIR"
+LEGACY_AGENTS_ENV = "CLUTCH_AGENTS_DIR"
 BUILTIN_AGENT_ID = "clutch-agent"
 
 
 def get_builtin_agent() -> dict[str, Any]:
     return {
         "id": BUILTIN_AGENT_ID,
-        "name": "Clutch Agent",
+        "name": "DORA Agent",
         "description": "System built-in general-purpose agent for supervised workspace tasks.",
         "markdownDoc": (
-            "# Clutch Agent\n\n"
-            "You are Clutch Agent, the default system agent for single-agent sessions.\n\n"
+            "# DORA Agent\n\n"
+            "You are DORA Agent, the default system agent for single-agent sessions.\n\n"
             "## Protocol\n"
             "- Understand the user's goal in the active workspace.\n"
             "- Propose clear, incremental steps before making changes.\n"
@@ -38,7 +39,7 @@ def get_builtin_agent() -> dict[str, Any]:
 
 
 def agents_dir() -> Path:
-    override = os.environ.get(AGENTS_ENV)
+    override = os.environ.get(AGENTS_ENV) or os.environ.get(LEGACY_AGENTS_ENV)
     if override:
         return Path(override)
     from src.storage_helper import get_storage_dir

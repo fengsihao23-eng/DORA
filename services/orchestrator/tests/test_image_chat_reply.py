@@ -106,7 +106,7 @@ def test_ws_plain_chat_image_model(monkeypatch: pytest.MonkeyPatch) -> None:
         event["data"]["message"]
         for event in events
         if event.get("event") == "message"
-        and event["data"]["message"]["agent"] == "Clutch Agent"
+        and event["data"]["message"]["agent"] == "DORA Agent"
     )
     assert "https://example.com/white-dog.png" in reply["text"]
     assert reply.get("runtimeEngine") == "Agnes Image 2.1 Flash"

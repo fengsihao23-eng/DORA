@@ -96,7 +96,7 @@ export default function AiToolsManager({ isModalStyle }: AiToolsManagerProps) {
         <div className="text-left">
           <h2 className="text-sm font-bold text-neutral-800 tracking-tight font-sans">{t('AI Tools Integration')}</h2>
           <p className="text-[11px] text-neutral-400 mt-0.5">
-            {t('Detected local AI CLIs on this machine. Connect only tools you want Clutch to route to.')}
+            {t('Detected local AI CLIs on this machine. Connect only tools you want DORA to route to.')}
           </p>
         </div>
         <button

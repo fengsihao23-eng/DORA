@@ -512,7 +512,7 @@ class ClutchStateStore {
 
       ws.onopen = () => {
         this._connected = true;
-        console.log('%c[Clutch WS] Connected to sidecar', 'color: #22c55e; font-weight: bold;');
+        console.log('%c[DORA WS] Connected to sidecar', 'color: #22c55e; font-weight: bold;');
         resolve();
       };
 
@@ -583,7 +583,7 @@ class ClutchStateStore {
             }
           }
         } catch {
-          console.warn('[Clutch WS] non-JSON message:', event.data);
+          console.warn('[DORA WS] non-JSON message:', event.data);
         }
       };
 

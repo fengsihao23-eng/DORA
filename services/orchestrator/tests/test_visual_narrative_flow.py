@@ -13,7 +13,7 @@ from src.engine_router import EngineResult
 
 WORKFLOW_PATH = (
     Path.home()
-    / "Library/Application Support/clutch_dev/workflows/visual-narrative-automation.json"
+    / "Library/Application Support/dora_dev/workflows/visual-narrative-automation.json"
 )
 
 

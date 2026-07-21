@@ -302,7 +302,7 @@ def _execute_hybrid_turn(
                 message=message or f"hybrid {agent} turn {result}",
             )
 
-    if os.environ.get("CLUTCH_E2E_FAKE_HYBRID") == "1":
+    if (os.environ.get("DORA_E2E_FAKE_HYBRID") or os.environ.get("CLUTCH_E2E_FAKE_HYBRID")) == "1":
         return _run_turn()
 
     from src.workspace_cli_lock import workspace_cli_turn
@@ -431,8 +431,8 @@ def run_generic_cli_turn(
     if context_prefix:
         effective_prompt = f"{context_prefix.strip()}\n\n{prompt}"
 
-    if os.environ.get("CLUTCH_E2E_FAKE_HYBRID") == "1":
-        delay = float(os.environ.get("CLUTCH_E2E_FAKE_HYBRID_DELAY", "0.15"))
+    if (os.environ.get("DORA_E2E_FAKE_HYBRID") or os.environ.get("CLUTCH_E2E_FAKE_HYBRID")) == "1":
+        delay = float(os.environ.get("DORA_E2E_FAKE_HYBRID_DELAY") or os.environ.get("CLUTCH_E2E_FAKE_HYBRID_DELAY") or "0.15")
         if delay > 0:
             time.sleep(delay)
         sid = new_session_id or resume_session_id or cli_session_id or uuid.uuid4().hex

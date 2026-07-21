@@ -2,5 +2,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 fn main() {
-    clutch_desktop_lib::run()
+    dora_desktop_lib::run()
 }

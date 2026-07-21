@@ -224,9 +224,9 @@ def test_ws_plain_chat_compaction_integration(monkeypatch) -> None:
     state["messages"] = [
         {"id": "msg_0", "agent": "System", "text": "Start instruction"},
         {"id": "msg_1", "agent": "User", "text": "Message one"},
-        {"id": "msg_2", "agent": "Clutch Agent", "text": "Message two"},
+        {"id": "msg_2", "agent": "DORA Agent", "text": "Message two"},
         {"id": "msg_3", "agent": "User", "text": "Message three"},
-        {"id": "msg_4", "agent": "Clutch Agent", "text": "Message four"},
+        {"id": "msg_4", "agent": "DORA Agent", "text": "Message four"},
         {"id": "msg_5", "agent": "User", "text": "Message five"},
     ]
     state["token_input"] = 50

@@ -54,7 +54,7 @@ def test_resolve_agent_mcp_servers_pairs_clutch_tools_with_local_fs(monkeypatch)
     )
     monkeypatch.setattr(
         "src.builtin_tools.resolve_clutch_tools_server",
-        lambda: {"id": "clutch-tools", "name": "Clutch Builtin Tools", "virtual": True},
+        lambda: {"id": "clutch-tools", "name": "DORA Builtin Tools", "virtual": True},
     )
     resolved = resolve_agent_mcp_servers({"mcpServerIds": ["local-fs"]})
     assert [item["id"] for item in resolved] == ["local-fs", "clutch-tools"]

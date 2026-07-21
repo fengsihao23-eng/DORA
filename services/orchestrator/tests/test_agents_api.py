@@ -1,4 +1,4 @@
-"""Agent registry API — built-in Clutch Agent is always present."""
+"""Agent registry API — built-in DORA Agent is always present."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ def test_list_agents_includes_builtin_clutch_agent() -> None:
     assert agents
     assert agents[0]["id"] == BUILTIN_AGENT_ID
     assert agents[0]["builtin"] is True
-    assert agents[0]["name"] == "Clutch Agent"
+    assert agents[0]["name"] == "DORA Agent"
 
 
 def test_save_agents_persists_builtin_override(tmp_path, monkeypatch) -> None:
@@ -48,7 +48,7 @@ def test_get_agent_by_id_returns_builtin_agent() -> None:
 
     agent = get_agent_by_id(BUILTIN_AGENT_ID)
     assert agent is not None
-    assert agent["name"] == "Clutch Agent"
+    assert agent["name"] == "DORA Agent"
     assert agent["builtin"] is True
 
     client = TestClient(app)

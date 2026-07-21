@@ -11,6 +11,7 @@ import type { FileTreeNode } from '../services/workspaceApi';
 import type { PermissionMode } from '../services/permissionApi';
 import { USER_CHAT_AVATAR, clutchStore, deleteChatMessage } from '../services/clutchState';
 import { resolveBrandLogoSrc } from '../services/brandLogos';
+import { formatInlineMarkdown } from '../services/safeMarkdown';
 import {
   buildWorkflowReplyStepIndex,
   isWorkflowRefineEligible,
@@ -259,7 +260,7 @@ function isPlainLlmReply(agent: string): boolean {
 /** Map agent-configured engine label to runtime label from the sidecar. */
 export function configuredEngineToRuntimeLabel(agentTypeOrLegacy: string): string {
   const key = agentTypeOrLegacy.trim().toLowerCase();
-  if (key === 'clutch' || key.includes('configured llm')) return 'Clutch';
+  if (key === 'clutch' || key.includes('configured llm')) return 'DORA';
   if (key.includes('claude') || key === 'claude-cli') return 'Claude CLI';
   if (key.includes('antigravity') || key.includes('agenty') || key === 'agy-cli' || key === 'antigravity-cli') {
     return 'Antigravity CLI';
@@ -377,13 +378,6 @@ function renderMarkdown(text: string): React.ReactNode {
     blockquoteLines = [];
     inBlockquote = false;
 
-    // Inline formatting helper
-    const formatInline = (str: string) => {
-      return str
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/`([^`]+)`/g, '<code class="bg-neutral-200/60 dark:bg-neutral-800 text-on-surface px-1 py-0.5 rounded font-mono text-[11px] border border-outline-variant/20 mx-0.5">$1</code>');
-    };
-
     if (isAlert) {
       // Render GitHub-style alert box
       const title = alertType;
@@ -414,14 +408,14 @@ function renderMarkdown(text: string): React.ReactNode {
           <LegacyIcon name={icon} className={`text-[18px] mt-0.5 ${textClass}`} />
           <div className="flex-1 space-y-1">
             <div className={`text-[11px] font-bold tracking-wide uppercase ${textClass}`}>{title}</div>
-            <div className="text-[12.5px] leading-relaxed text-on-surface" dangerouslySetInnerHTML={{ __html: formatInline(content) }} />
+            <div className="text-[12.5px] leading-relaxed text-on-surface" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(content) }} />
           </div>
         </div>
       );
     } else {
       // Standard blockquote
       elements.push(
-        <blockquote key={`bq-${key}`} className="p-3 my-2 border border-neutral-200/80 rounded-xl text-neutral-500 italic text-[12.5px]" dangerouslySetInnerHTML={{ __html: formatInline(content) }} />
+        <blockquote key={`bq-${key}`} className="p-3 my-2 border border-neutral-200/80 rounded-xl text-neutral-500 italic text-[12.5px]" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(content) }} />
       );
     }
 
@@ -515,32 +509,21 @@ function renderMarkdown(text: string): React.ReactNode {
     // Handle List Items
     if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
       const content = trimmed.substring(2);
-      const formatInline = (str: string) => {
-        return str
-          .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-on-surface">$1</strong>')
-          .replace(/`([^`]+)`/g, '<code class="bg-neutral-200/60 dark:bg-neutral-800 text-on-surface px-1 py-0.5 rounded font-mono text-[11px] border border-outline-variant/20 mx-0.5">$1</code>');
-      };
       elements.push(
         <div key={i} className="flex items-start gap-2 pl-2 my-1 text-on-surface text-[13px]">
           <span className="w-1 h-1 mt-2 rounded bg-neutral-400 flex-shrink-0" />
-          <span dangerouslySetInnerHTML={{ __html: formatInline(content) }} />
+          <span dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(content, { strongClass: 'font-bold text-on-surface' }) }} />
         </div>
       );
       continue;
     }
 
     // Handle normal paragraphs
-    const formatInline = (str: string) => {
-      return str
-        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-on-surface">$1</strong>')
-        .replace(/`([^`]+)`/g, '<code class="bg-neutral-200/60 dark:bg-neutral-800 text-on-surface px-1 py-0.5 rounded font-mono text-[11px] border border-outline-variant/20 mx-0.5">$1</code>');
-    };
-
     if (trimmed === '') {
       elements.push(<div key={i} className="h-2" />);
     } else {
       elements.push(
-        <p key={i} className="my-1.5 text-on-surface text-[13px] leading-relaxed" dangerouslySetInnerHTML={{ __html: formatInline(line) }} />
+        <p key={i} className="my-1.5 text-on-surface text-[13px] leading-relaxed" dangerouslySetInnerHTML={{ __html: formatInlineMarkdown(line, { strongClass: 'font-bold text-on-surface' }) }} />
       );
     }
   }
@@ -761,7 +744,7 @@ export const ChatFeed: React.FC<ChatFeedProps> = ({
     const showWorkflowLabel = !isPlainLlmChat && Boolean(workflowAgentType);
 
     if (showPlainLlmLabel || (statusHint && isPlainLlmChat) || showHybridLabel || showWorkflowLabel) {
-      const agentTitle = showHybridLabel ? agent : (agent || activeAgentName || t('Clutch Agent'));
+      const agentTitle = showHybridLabel ? agent : (agent || activeAgentName || t('DORA Agent'));
       const engineLabel = showHybridLabel
         ? replyRuntimeLabel(runtimeEngine, llmModelName)
         : workflowAgentType
@@ -820,7 +803,7 @@ export const ChatFeed: React.FC<ChatFeedProps> = ({
               </h2>
               <p className="text-sm text-on-surface-variant leading-relaxed">
                 {isMultiAgent
-                  ? t('Select a workspace and start a workflow, or type an instruction below. Clutch will orchestrate AI Agents and ask for your approval when needed.')
+                  ? t('Select a workspace and start a workflow, or type an instruction below. DORA will orchestrate AI Agents and ask for your approval when needed.')
                   : t('Select a workspace and type an instruction below to chat with the agent directly.')
                 }
               </p>
@@ -1015,7 +998,7 @@ export const ChatFeed: React.FC<ChatFeedProps> = ({
             <div className="flex gap-4 max-w-[85%] p-2 rounded-xl">
               <BrandLogo
                 src={thinkingAgentLogo || activeAgentAvatar}
-                alt={thinkingAgentName || t('Clutch Agent')}
+                alt={thinkingAgentName || t('DORA Agent')}
                 className="w-9 h-9 bg-surface-container"
                 imgClassName="w-[70%] h-[70%] object-contain"
               />
@@ -1023,7 +1006,7 @@ export const ChatFeed: React.FC<ChatFeedProps> = ({
               <div className="flex-1 space-y-1.5 overflow-hidden">
                 <div className="flex items-center gap-2">
                   {renderAgentLabel(
-                    thinkingAgentName || t('Clutch Agent'),
+                    thinkingAgentName || t('DORA Agent'),
                     t('Thinking...'),
                     isPlainLlmChat ? undefined : engineHint,
                     thinkingAgentType || undefined,

@@ -1,4 +1,4 @@
-"""Resolve agent-linked skills from the Clutch Skills Registry (P2-14)."""
+"""Resolve agent-linked skills from the DORA Skills Registry."""
 
 from __future__ import annotations
 

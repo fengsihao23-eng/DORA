@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://clutch.local/schemas/workflow.json",
-  "title": "Clutch Workflow",
+  "$id": "https://dora.local/schemas/workflow.json",
+  "title": "DORA Workflow",
   "description": "User-facing SOP workflow definition. Compiled to LangGraph by services/orchestrator.",
   "type": "object",
   "required": ["id", "name", "version", "nodes", "edges"],
@@ -150,7 +150,17 @@
           "enum": ["file_exists", "lint", "shell"]
         },
         "path": { "type": "string" },
-        "command": { "type": "string" }
+        "command": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          ],
+          "description": "Command executed as argv. String values are split safely and are not evaluated by a shell."
+        }
       },
       "allOf": [
         {

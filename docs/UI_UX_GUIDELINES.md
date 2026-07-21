@@ -1,4 +1,4 @@
-# Clutch — UI / UX Guidelines
+# DORA — UI / UX Guidelines
 
 > **适用范围**：`apps/desktop/src` 内所有 React + Tailwind CSS 界面开发。  
 > 架构与后端纪律见 [`CLAUDE.md`](../CLAUDE.md)。

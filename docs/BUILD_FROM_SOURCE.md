@@ -1,4 +1,4 @@
-# Build Clutch from source
+# Build DORA from source
 
 > **Audience:** Contributors and advanced users on macOS.  
 > **End-user DMG installs** (unsigned GitHub Releases): [`INSTALL.md`](./INSTALL.md). Privacy: [`DATA_AND_PRIVACY.md`](./DATA_AND_PRIVACY.md). Signing (OSR-11) deferred per `memory/DECISIONS.md` D31.
@@ -23,8 +23,8 @@ Run the environment self-check first:
 ## 1. Clone and install dependencies
 
 ```bash
-git clone https://github.com/fancy1108/Clutch.git
-cd Clutch
+git clone https://github.com/fengsihao23-eng/DORA.git
+cd DORA
 pnpm install
 cd services/orchestrator && uv sync --extra dev && cd ../..
 ```
@@ -36,7 +36,7 @@ cd services/orchestrator && uv sync --extra dev && cd ../..
 Starts Vite, Tauri shell, and the Python sidecar (dev port **8124**):
 
 ```bash
-export CLUTCH_RUNTIME_MODE=hybrid   # optional; enables Hybrid CLI runtime
+export DORA_RUNTIME_MODE=hybrid   # optional; enables Hybrid CLI runtime
 pnpm tauri:dev
 ```
 
@@ -48,7 +48,7 @@ cd apps/desktop && pnpm dev
 
 # Terminal 2 — Tauri shell (sidecar auto-spawned on 8124)
 cd apps/desktop
-export CLUTCH_RUNTIME_MODE=hybrid
+export DORA_RUNTIME_MODE=hybrid
 pnpm tauri dev --no-dev-server-wait
 ```
 
@@ -68,7 +68,7 @@ curl -s http://127.0.0.1:8124/health
 # {"status":"ok"}
 ```
 
-When launched via **Tauri** (`pnpm tauri:dev`), the shell generates `CLUTCH_SIDECAR_TOKEN` for the sidecar; the desktop UI attaches it automatically (OSR-08). Manual `uvicorn` without that env var does not require a token (local dev / pytest).
+When launched via **Tauri** (`pnpm tauri:dev`), the shell generates `DORA_SIDECAR_TOKEN` for the sidecar; the desktop UI attaches it automatically (OSR-08). Manual `uvicorn` without that env var does not require a token (local dev / pytest).
 
 ## 3. Verify before contributing
 
@@ -112,16 +112,16 @@ Unsigned builds (local or GitHub Release) may require **right-click → Open** o
 
 | Mode | Storage path |
 |------|----------------|
-| Development (`pnpm tauri dev` / uvicorn) | `~/Library/Application Support/clutch_dev/` |
-| Packaged `.app` (PyInstaller sidecar) | `~/Library/Application Support/clutch/` |
+| Development (`pnpm tauri dev` / uvicorn) | `~/Library/Application Support/dora_dev/` |
+| Packaged `.app` (PyInstaller sidecar) | `~/Library/Application Support/dora/` |
 
-Override with `CLUTCH_STORAGE_DIR` (absolute path).
+Override with `DORA_STORAGE_DIR` (absolute path).
 
-API keys on **macOS** are stored in **Keychain** (service `com.clutch.app`), not in `models.json`. Linux/dev may set `CLUTCH_USE_KEYCHAIN=0` for plaintext file storage. See [`SECURITY.md`](../SECURITY.md).
+API keys on **macOS** are stored in **Keychain** (service `com.dora.app`), not in `models.json`. Linux/dev may set `DORA_USE_KEYCHAIN=0` for plaintext file storage. See [`SECURITY.md`](../SECURITY.md).
 
 ## 6. Optional CLIs
 
-Clutch scans `PATH` for local AI tools (`claude`, `codex`, `ollama`, etc.). Install and authenticate those CLIs separately; configure **Connect** in Settings → Tools after first launch.
+DORA scans `PATH` for local AI tools (`claude`, `codex`, `ollama`, etc.). Install and authenticate those CLIs separately; configure **Connect** in Settings → Tools after first launch.
 
 ## Troubleshooting
 
